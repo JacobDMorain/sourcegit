@@ -130,6 +130,28 @@ namespace SourceGit.Views
             set => SetAndRaise(EnableCompactFoldersProperty, ref _enableCompactFolders, value);
         }
 
+        public static readonly DirectProperty<ChangeCollectionView, Models.ChangeSortMode> SortModeProperty =
+            AvaloniaProperty.RegisterDirect<ChangeCollectionView, Models.ChangeSortMode>(
+                nameof(SortMode),
+                static o => o.SortMode,
+                static (o, v) => o.SortMode = v);
+
+        public Models.ChangeSortMode SortMode
+        {
+            get => _sortMode;
+            set => SetAndRaise(SortModeProperty, ref _sortMode, value);
+        }
+
+        public static readonly DirectProperty<ChangeCollectionView, bool> SortDescendingProperty =
+            AvaloniaProperty.RegisterDirect<ChangeCollectionView, bool>(
+                nameof(SortDescending), static o => o.SortDescending, static (o, v) => o.SortDescending = v);
+
+        public bool SortDescending
+        {
+            get => _sortDescending;
+            set => SetAndRaise(SortDescendingProperty, ref _sortDescending, value);
+        }
+
         public static readonly DirectProperty<ChangeCollectionView, List<Models.Change>> ChangesProperty =
             AvaloniaProperty.RegisterDirect<ChangeCollectionView, List<Models.Change>>(
                 nameof(Changes),
@@ -205,9 +227,27 @@ namespace SourceGit.Views
         public Models.Change GetNextChangeWithoutSelection()
         {
             var selected = _selection.Changes;
-            var changes = Changes;
+            IList<Models.Change> changes = Content switch
+            {
+                ViewModels.ChangeCollectionAsGrid grid => grid.Changes,
+                ViewModels.ChangeCollectionAsList list => list.Changes,
+                _ => Changes ?? [],
+            };
             if (selected == null || selected.Count == 0)
+            {
+                if (Content is ViewModels.ChangeCollectionAsTree visibleTree)
+                {
+                    foreach (var row in visibleTree.Rows)
+                    {
+                        if (row.Change != null)
+                            return row.Change;
+                    }
+
+                    return null;
+                }
+
                 return changes.Count > 0 ? changes[0] : null;
+            }
             if (selected.Count == changes.Count)
                 return null;
 
@@ -224,7 +264,7 @@ namespace SourceGit.Views
                 for (int i = tree.Rows.Count - 1; i >= 0; i--)
                 {
                     var row = tree.Rows[i];
-                    if (!row.IsFolder)
+                    if (row.Change != null)
                     {
                         if (set.Contains(row.FullPath))
                         {
@@ -275,15 +315,16 @@ namespace SourceGit.Views
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == ViewModeProperty)
-                UpdateDataSource(true);
+            if (change.Property == ViewModeProperty || change.Property == SortModeProperty ||
+                change.Property == SortDescendingProperty || change.Property == IsUnstagedChangeProperty)
+                UpdateDataSource();
             else if (change.Property == ChangesProperty)
-                UpdateDataSource(false);
+                UpdateDataSource();
             else if (change.Property == SelectionProperty)
                 UpdateSelection();
 
             if (change.Property == EnableCompactFoldersProperty && ViewMode == Models.ChangeViewMode.Tree)
-                UpdateDataSource(true);
+                UpdateDataSource();
         }
 
         private void OnRowDataContextChanged(object sender, EventArgs e)
@@ -295,8 +336,10 @@ namespace SourceGit.Views
             {
                 if (node.Change is { } c)
                     UpdateRowTips(control, c);
-                else
+                else if (!node.IsGroup)
                     ToolTip.SetTip(control, node.FullPath);
+                else
+                    ToolTip.SetTip(control, null);
             }
             else if (ctx is Models.Change change)
             {
@@ -315,6 +358,9 @@ namespace SourceGit.Views
 
             if (ctx is ViewModels.ChangeTreeNode node)
             {
+                if (node.IsGroup)
+                    return;
+
                 if (node.IsFolder)
                 {
                     var posX = e.GetPosition(this).X;
@@ -354,16 +400,16 @@ namespace SourceGit.Views
             {
                 rows.Add(node);
 
-                if (!node.IsExpanded || !node.IsFolder)
+                if (!node.IsGroup && (!node.IsExpanded || !node.IsFolder))
                     continue;
 
                 MakeTreeRows(rows, node.Children);
             }
         }
 
-        private void UpdateDataSource(bool onlyViewModeChange)
+        private void UpdateDataSource()
         {
-            _disableSelectionChangingEvent = !onlyViewModeChange;
+            _disableSelectionChangingEvent = true;
 
             var changes = _changes;
             if (changes == null || changes.Count == 0)
@@ -374,7 +420,7 @@ namespace SourceGit.Views
             }
 
             var selected = _selection?.Changes ?? [];
-            if (ViewMode == Models.ChangeViewMode.Tree)
+            if (ViewMode == Models.ChangeViewMode.Tree || SortMode == Models.ChangeSortMode.Status)
             {
                 var oldFolded = new HashSet<string>();
                 if (Content is ViewModels.ChangeCollectionAsTree oldTree)
@@ -382,12 +428,14 @@ namespace SourceGit.Views
                     foreach (var row in oldTree.Rows)
                     {
                         if (row.IsFolder && !row.IsExpanded)
-                            oldFolded.Add(row.FullPath);
+                            oldFolded.Add(row.FolderKey);
                     }
                 }
 
                 var tree = new ViewModels.ChangeCollectionAsTree();
-                tree.Tree = ViewModels.ChangeTreeNode.Build(changes, oldFolded, EnableCompactFolders);
+                tree.Tree = SortMode == Models.ChangeSortMode.Status
+                    ? ViewModels.ChangeTreeNode.BuildGrouped(changes, oldFolded, EnableCompactFolders, ViewMode, IsUnstagedChange, SortDescending)
+                    : ViewModels.ChangeTreeNode.Build(changes, oldFolded, EnableCompactFolders, SortMode, IsUnstagedChange, SortDescending);
 
                 var rows = new List<ViewModels.ChangeTreeNode>();
                 MakeTreeRows(rows, tree.Tree);
@@ -411,7 +459,7 @@ namespace SourceGit.Views
             else if (ViewMode == Models.ChangeViewMode.Grid)
             {
                 var grid = new ViewModels.ChangeCollectionAsGrid();
-                grid.Changes.AddRange(changes);
+                grid.Changes.AddRange(GetSortedChanges(changes));
                 if (selected.Count > 0)
                     grid.SelectedChanges.AddRange(selected);
 
@@ -420,7 +468,7 @@ namespace SourceGit.Views
             else
             {
                 var list = new ViewModels.ChangeCollectionAsList();
-                list.Changes.AddRange(changes);
+                list.Changes.AddRange(GetSortedChanges(changes));
                 if (selected.Count > 0)
                     list.SelectedChanges.AddRange(selected);
 
@@ -428,6 +476,16 @@ namespace SourceGit.Views
             }
 
             _disableSelectionChangingEvent = false;
+        }
+
+        private List<Models.Change> GetSortedChanges(List<Models.Change> changes)
+        {
+            if (!SortDescending)
+                return changes;
+
+            var sorted = new List<Models.Change>(changes);
+            sorted.Sort((l, r) => Models.NumericSort.Compare(r.Path, l.Path));
+            return sorted;
         }
 
         private void UpdateSelection()
@@ -488,6 +546,8 @@ namespace SourceGit.Views
 
         private bool _isUnstagedChange = false;
         private Models.ChangeViewMode _viewMode = Models.ChangeViewMode.Tree;
+        private Models.ChangeSortMode _sortMode = Models.ChangeSortMode.Path;
+        private bool _sortDescending = false;
         private bool _enableCompactFolders = false;
         private List<Models.Change> _changes = null;
         private ViewModels.ChangeSelection _selection = new(null);

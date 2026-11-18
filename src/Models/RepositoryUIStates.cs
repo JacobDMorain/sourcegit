@@ -93,6 +93,18 @@ namespace SourceGit.Models
             set;
         } = true;
 
+        public ChangeSortMode LocalChangesSortMode
+        {
+            get;
+            set;
+        } = ChangeSortMode.Path;
+
+        // Fall back to the shared preference saved by earlier versions.
+        public ChangeSortMode? UnstagedChangesSortMode { get; set; } = null;
+        public ChangeSortMode? StagedChangesSortMode { get; set; } = null;
+        public bool UnstagedChangesSortDescending { get; set; } = false;
+        public bool StagedChangesSortDescending { get; set; } = false;
+
         public bool EnableForceOnFetch
         {
             get;

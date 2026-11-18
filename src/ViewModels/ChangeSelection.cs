@@ -28,7 +28,7 @@ namespace SourceGit.ViewModels
                     {
                         changes.Add(c);
                     }
-                    else if (item is ChangeTreeNode node)
+                    else if (item is ChangeTreeNode { IsGroup: false } node)
                     {
                         CollectChangesInNode(changes, node);
 

@@ -849,6 +849,9 @@
   <x:String x:Key="Text.Repository.NavigateToCurrentHead" xml:space="preserve">定位HEAD</x:String>
   <x:String x:Key="Text.Repository.NewBranch" xml:space="preserve">新建分支</x:String>
   <x:String x:Key="Text.Repository.Notifications.Clear" xml:space="preserve">清空通知列表</x:String>
+  <x:String x:Key="Text.Repository.Notifications.ConflictedFiles" xml:space="preserve">未解决的冲突（{0}）：</x:String>
+  <x:String x:Key="Text.Repository.Notifications.StagedFiles" xml:space="preserve">已暂存但未提交的文件（{0}）：</x:String>
+  <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">存在未暂存修改的文件（{0}）：</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">本仓库（文件夹）</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">在 {0} 中打开</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">使用外部工具打开</x:String>
@@ -1080,12 +1083,25 @@
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">放弃所有更改</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">显示左侧栏</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">查找变更...</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Added" xml:space="preserve">新增</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Conflicted" xml:space="preserve">冲突</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Copied" xml:space="preserve">复制</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Deleted" xml:space="preserve">删除</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Modified" xml:space="preserve">修改</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.None" xml:space="preserve">其它</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Renamed" xml:space="preserve">重命名</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">显示未跟踪文件</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">没有提交信息记录</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">没有可应用的提交信息模板</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">跳过GIT钩子</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">重置提交者</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">署名</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort" xml:space="preserve">文件排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Ascending" xml:space="preserve">升序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByPath" xml:space="preserve">按路径排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByStatus" xml:space="preserve">按修改状态排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Descending" xml:space="preserve">降序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Tip" xml:space="preserve">文件排序。再次点击当前排序项可切换升降序。</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">已暂存</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">从暂存区移除选中</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">从暂存区移除所有</x:String>

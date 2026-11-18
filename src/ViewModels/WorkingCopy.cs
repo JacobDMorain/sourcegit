@@ -32,6 +32,58 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _hasRemotes, value);
         }
 
+        public Models.ChangeSortMode UnstagedSortMode
+        {
+            get => _repo.UIStates.UnstagedChangesSortMode ?? _repo.UIStates.LocalChangesSortMode;
+            set
+            {
+                if (UnstagedSortMode != value)
+                {
+                    _repo.UIStates.UnstagedChangesSortMode = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public Models.ChangeSortMode StagedSortMode
+        {
+            get => _repo.UIStates.StagedChangesSortMode ?? _repo.UIStates.LocalChangesSortMode;
+            set
+            {
+                if (StagedSortMode != value)
+                {
+                    _repo.UIStates.StagedChangesSortMode = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool UnstagedSortDescending
+        {
+            get => _repo.UIStates.UnstagedChangesSortDescending;
+            set
+            {
+                if (UnstagedSortDescending != value)
+                {
+                    _repo.UIStates.UnstagedChangesSortDescending = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool StagedSortDescending
+        {
+            get => _repo.UIStates.StagedChangesSortDescending;
+            set
+            {
+                if (StagedSortDescending != value)
+                {
+                    _repo.UIStates.StagedChangesSortDescending = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public bool HasUnsolvedConflicts
         {
             get => _hasUnsolvedConflicts;

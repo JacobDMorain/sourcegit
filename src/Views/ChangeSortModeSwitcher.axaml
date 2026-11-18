@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:SourceGit.Models"
+             x:Class="SourceGit.Views.ChangeSortModeSwitcher"
+             x:Name="ThisControl">
+  <Button Classes="icon_button"
+          AutomationProperties.Name="{DynamicResource Text.WorkingCopy.Sort}"
+          ToolTip.Tip="{DynamicResource Text.WorkingCopy.Sort.Tip}"
+          Click="OnOpenMenu">
+    <Grid ColumnDefinitions="14,8" ColumnSpacing="2">
+      <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.OrderByName}"
+            IsVisible="{Binding #ThisControl.SortMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:ChangeSortMode.Path}}"/>
+      <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.Changes}"
+            IsVisible="{Binding #ThisControl.SortMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:ChangeSortMode.Status}}"/>
+      <Path Grid.Column="1" Width="8" Height="8" Data="{StaticResource Icons.Up}"
+            IsVisible="{Binding !#ThisControl.IsDescending}"/>
+      <Path Grid.Column="1" Width="8" Height="8" Data="{StaticResource Icons.Down}"
+            IsVisible="{Binding #ThisControl.IsDescending}"/>
+    </Grid>
+  </Button>
+</UserControl>

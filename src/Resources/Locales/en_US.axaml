@@ -845,6 +845,9 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Repository.NavigateToCurrentHead" xml:space="preserve">Navigate to HEAD</x:String>
   <x:String x:Key="Text.Repository.NewBranch" xml:space="preserve">Create Branch</x:String>
   <x:String x:Key="Text.Repository.Notifications.Clear" xml:space="preserve">CLEAR NOTIFICATIONS</x:String>
+  <x:String x:Key="Text.Repository.Notifications.ConflictedFiles" xml:space="preserve">Unresolved conflicts ({0}):</x:String>
+  <x:String x:Key="Text.Repository.Notifications.StagedFiles" xml:space="preserve">Staged but uncommitted files ({0}):</x:String>
+  <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">Files with unstaged changes ({0}):</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">Open as Folder</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">Open in {0}</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">Open in External Tools</x:String>
@@ -1076,12 +1079,25 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">DISCARD ALL</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">Show Sidebar</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">Filter Changes...</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Added" xml:space="preserve">Added</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Conflicted" xml:space="preserve">Conflicts</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Copied" xml:space="preserve">Copied</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Deleted" xml:space="preserve">Deleted</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Modified" xml:space="preserve">Modified</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.None" xml:space="preserve">Other</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Renamed" xml:space="preserve">Renamed</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLUDE UNTRACKED FILES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO RECENT INPUT MESSAGES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO COMMIT TEMPLATES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">No-Verify</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Reset Author</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">SignOff</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort" xml:space="preserve">Sort Changes</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Ascending" xml:space="preserve">Ascending</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByPath" xml:space="preserve">By Path</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByStatus" xml:space="preserve">By Change Status</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Descending" xml:space="preserve">Descending</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Tip" xml:space="preserve">Sort changes. Select the current option again to reverse the order.</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">STAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">UNSTAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE ALL</x:String>

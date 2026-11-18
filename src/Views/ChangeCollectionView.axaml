@@ -35,45 +35,64 @@
                                    SelectedItems="{Binding SelectedRows, Mode=TwoWay}"
                                    SelectionMode="Multiple"
                                    SelectionChanged="OnRowSelectionChanged">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem" x:DataType="vm:ChangeTreeNode">
+            <Setter Property="IsEnabled" Value="{Binding !IsGroup}"/>
+          </Style>
+          <Style Selector="ListBoxItem:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="1"/>
+          </Style>
+        </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate DataType="vm:ChangeTreeNode">
-            <StackPanel Orientation="Horizontal"
-                        Height="24"
-                        Margin="{Binding Depth, Converter={x:Static c:IntConverters.ToTreeMargin}}"
-                        Background="Transparent"
-                        DoubleTapped="OnRowDoubleTapped"
-                        DataContextChanged="OnRowDataContextChanged">
-              <Border Width="16">
-                <v:ChangeTreeNodeToggleButton Classes="tree_expander"
-                                              Focusable="False"
-                                              HorizontalAlignment="Center"
-                                              IsChecked="{Binding IsExpanded, Mode=OneWay}"
-                                              IsVisible="{Binding IsFolder}"/>
-              </Border>
+            <Grid Height="24" DataContextChanged="OnRowDataContextChanged">
+              <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Spacing="6"
+                          IsVisible="{Binding IsGroup}">
+                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.FG1}"/>
+                <TextBlock Text="{Binding GroupCountInfo}" Foreground="{DynamicResource Brush.FG2}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal"
+                          Height="24"
+                          IsVisible="{Binding !IsGroup}"
+                          Margin="{Binding Depth, Converter={x:Static c:IntConverters.ToTreeMargin}}"
+                          Background="Transparent"
+                          DoubleTapped="OnRowDoubleTapped">
+                <Border Width="16"
+                        IsVisible="{Binding #ThisControl.ViewMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:ChangeViewMode.Tree}}">
+                  <v:ChangeTreeNodeToggleButton Classes="tree_expander"
+                                                Focusable="False"
+                                                HorizontalAlignment="Center"
+                                                IsChecked="{Binding IsExpanded, Mode=OneWay}"
+                                                IsVisible="{Binding IsFolder}"/>
+                </Border>
 
-              <ToggleButton Classes="folder"
-                            Focusable="False"
-                            Width="14" Height="14"
-                            Margin="1,1,1,0"
-                            Foreground="Goldenrod"
-                            IsChecked="{Binding IsExpanded}"
-                            IsVisible="{Binding IsFolder}"/>
+                <ToggleButton Classes="folder"
+                              Focusable="False"
+                              Width="14" Height="14"
+                              Margin="1,1,1,0"
+                              Foreground="Goldenrod"
+                              IsChecked="{Binding IsExpanded}"
+                              IsVisible="{Binding IsFolder}"/>
 
-              <v:ChangeStatusIcon Width="14" Height="14"
-                                  Margin="1,0"
-                                  IsUnstagedChange="{Binding #ThisControl.IsUnstagedChange}"
-                                  Change="{Binding Change}"
-                                  IsVisible="{Binding !IsFolder}"/>
+                <v:ChangeStatusIcon Width="14" Height="14"
+                                    Margin="1,0"
+                                    IsUnstagedChange="{Binding #ThisControl.IsUnstagedChange}"
+                                    Change="{Binding Change}"
+                                    IsVisible="{Binding !IsFolder}"/>
 
-              <TextBlock Text="{Binding ConflictMarker, Mode=OneWay}"
-                         Foreground="DarkOrange"
-                         FontWeight="Bold"
-                         Margin="4,0,0,0"
-                         IsVisible="{Binding ShowConflictMarker}"/>
+                <TextBlock Text="{Binding ConflictMarker, Mode=OneWay}"
+                           Foreground="DarkOrange"
+                           FontWeight="Bold"
+                           Margin="4,0,0,0"
+                           IsVisible="{Binding ShowConflictMarker}"/>
 
-              <TextBlock Text="{Binding DisplayName, Mode=OneWay}"
-                         Margin="4,0,0,0"/>
-            </StackPanel>
+                <TextBlock Text="{Binding DisplayName, Mode=OneWay}"
+                           Margin="4,0,0,0"/>
+                <TextBlock Text="{Binding DirectoryName}" Margin="4,0,0,0"
+                           Foreground="{DynamicResource Brush.FG2}"/>
+              </StackPanel>
+            </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </v:ChangeCollectionContainer>

@@ -101,7 +101,7 @@ namespace SourceGit.Commands
                 {
                     var errMsg = string.Join("\n", errs).Trim();
                     if (!string.IsNullOrEmpty(errMsg))
-                        RaiseException(errMsg);
+                        RaiseException(await QueryBlockedFiles.AppendToErrorAsync(WorkingDirectory, errMsg).ConfigureAwait(false));
                 }
 
                 return false;

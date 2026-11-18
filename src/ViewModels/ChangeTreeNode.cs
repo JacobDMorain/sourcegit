@@ -11,10 +11,14 @@ namespace SourceGit.ViewModels
         public int Depth { get; private set; } = 0;
         public Models.Change Change { get; set; } = null;
         public List<ChangeTreeNode> Children { get; set; } = new List<ChangeTreeNode>();
+        public bool IsGroup { get; private set; } = false;
+        public string GroupCountInfo { get; private set; } = string.Empty;
+        public string FolderKey { get; private set; }
+        public string DirectoryName { get; private set; } = string.Empty;
 
         public bool IsFolder
         {
-            get => Change == null;
+            get => Change == null && !IsGroup;
         }
 
         public bool ShowConflictMarker
@@ -33,10 +37,12 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _isExpanded, value);
         }
 
-        public ChangeTreeNode(Models.Change c)
+        public ChangeTreeNode(Models.Change c, Models.ChangeViewMode viewMode = Models.ChangeViewMode.Tree)
         {
             FullPath = c.Path;
-            DisplayName = Path.GetFileName(c.Path);
+            FolderKey = FullPath;
+            DisplayName = viewMode == Models.ChangeViewMode.List ? c.Path : Path.GetFileName(c.Path);
+            DirectoryName = viewMode == Models.ChangeViewMode.Grid ? Path.GetDirectoryName(c.Path) : string.Empty;
             Change = c;
             IsExpanded = false;
         }
@@ -44,11 +50,13 @@ namespace SourceGit.ViewModels
         public ChangeTreeNode(string path, bool isExpanded)
         {
             FullPath = path;
+            FolderKey = FullPath;
             DisplayName = Path.GetFileName(path);
             IsExpanded = isExpanded;
         }
 
-        public static List<ChangeTreeNode> Build(IList<Models.Change> changes, HashSet<string> folded, bool compactFolders)
+        public static List<ChangeTreeNode> Build(IList<Models.Change> changes, HashSet<string> folded, bool compactFolders,
+            Models.ChangeSortMode sortMode = Models.ChangeSortMode.Path, bool isUnstaged = false, bool descending = false)
         {
             var nodes = new List<ChangeTreeNode>();
             var folders = new Dictionary<string, ChangeTreeNode>();
@@ -98,10 +106,64 @@ namespace SourceGit.ViewModels
                     Compact(node);
             }
 
-            SortAndSetDepth(nodes, 0);
+            SortAndSetDepth(nodes, 0, sortMode, isUnstaged, descending);
 
             folders.Clear();
             return nodes;
+        }
+
+        public static List<ChangeTreeNode> BuildGrouped(IList<Models.Change> changes, HashSet<string> folded,
+            bool compactFolders, Models.ChangeViewMode viewMode, bool isUnstaged, bool descending)
+        {
+            var sorted = new List<Models.Change>(changes);
+            sorted.Sort((l, r) => Models.ChangeSort.Compare(l, r, isUnstaged, descending));
+            var groups = new List<ChangeTreeNode>();
+            var offset = 0;
+            while (offset < sorted.Count)
+            {
+                var state = Models.ChangeSort.GetGroupState(isUnstaged ? sorted[offset].WorkTree : sorted[offset].Index);
+                var end = offset + 1;
+                while (end < sorted.Count && Models.ChangeSort.GetGroupState(isUnstaged ? sorted[end].WorkTree : sorted[end].Index) == state)
+                    end++;
+
+                var files = sorted.GetRange(offset, end - offset);
+                var group = new ChangeTreeNode($"\0status/{state}", true)
+                {
+                    IsGroup = true,
+                    Depth = -1,
+                    DisplayName = App.Text($"WorkingCopy.Group.{state}"),
+                    GroupCountInfo = $"({files.Count})",
+                };
+
+                if (viewMode == Models.ChangeViewMode.Tree)
+                {
+                    group.Children = Build(files, [], compactFolders, Models.ChangeSortMode.Path, isUnstaged, descending);
+                    SetGroupFolderKeys(group.Children, group.FullPath, folded);
+                }
+                else
+                {
+                    foreach (var file in files)
+                        group.Children.Add(new ChangeTreeNode(file, viewMode));
+                }
+
+                groups.Add(group);
+                offset = end;
+            }
+
+            return groups;
+        }
+
+        private static void SetGroupFolderKeys(List<ChangeTreeNode> nodes, string groupKey, HashSet<string> folded)
+        {
+            foreach (var node in nodes)
+            {
+                if (!node.IsFolder)
+                    continue;
+
+                node.FolderKey = $"{groupKey}/{node.FullPath}";
+                node.IsExpanded = !folded.Contains(node.FolderKey) && !folded.Contains(node.FullPath);
+                SetGroupFolderKeys(node.Children, groupKey, folded);
+            }
         }
 
         private static void InsertFolder(List<ChangeTreeNode> collection, ChangeTreeNode subFolder)
@@ -136,25 +198,32 @@ namespace SourceGit.ViewModels
                 return;
 
             node.FullPath = $"{node.FullPath}/{child.DisplayName}";
+            node.FolderKey = node.FullPath;
             node.DisplayName = $"{node.DisplayName} / {child.DisplayName}";
             node.IsExpanded = child.IsExpanded;
             node.Children = child.Children;
             Compact(node);
         }
 
-        private static void SortAndSetDepth(List<ChangeTreeNode> nodes, int depth)
+        private static void SortAndSetDepth(List<ChangeTreeNode> nodes, int depth, Models.ChangeSortMode sortMode, bool isUnstaged, bool descending)
         {
             foreach (var node in nodes)
             {
                 node.Depth = depth;
                 if (node.IsFolder)
-                    SortAndSetDepth(node.Children, depth + 1);
+                    SortAndSetDepth(node.Children, depth + 1, sortMode, isUnstaged, descending);
             }
 
             nodes.Sort((l, r) =>
             {
+                if (!l.IsFolder && !r.IsFolder && sortMode == Models.ChangeSortMode.Status)
+                    return Models.ChangeSort.Compare(l.Change, r.Change, isUnstaged, descending);
+
                 if (l.IsFolder == r.IsFolder)
-                    return Models.NumericSort.Compare(l.DisplayName, r.DisplayName);
+                {
+                    var result = Models.NumericSort.Compare(l.DisplayName, r.DisplayName);
+                    return descending ? -result : result;
+                }
                 return l.IsFolder ? -1 : 1;
             });
         }

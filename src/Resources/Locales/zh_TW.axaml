@@ -834,6 +834,9 @@
   <x:String x:Key="Text.Repository.NavigateToCurrentHead" xml:space="preserve">回到 HEAD</x:String>
   <x:String x:Key="Text.Repository.NewBranch" xml:space="preserve">新增分支</x:String>
   <x:String x:Key="Text.Repository.Notifications.Clear" xml:space="preserve">清除所有通知</x:String>
+  <x:String x:Key="Text.Repository.Notifications.ConflictedFiles" xml:space="preserve">尚未解決的衝突（{0}）：</x:String>
+  <x:String x:Key="Text.Repository.Notifications.StagedFiles" xml:space="preserve">已暫存但未提交的檔案（{0}）：</x:String>
+  <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">有未暫存修改的檔案（{0}）：</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">此存放庫 (資料夾)</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">在 {0} 中開啟</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">使用外部工具開啟</x:String>
@@ -1065,12 +1068,25 @@
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">捨棄所有變更</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">展開側邊欄</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">篩選變更...</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Added" xml:space="preserve">新增</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Conflicted" xml:space="preserve">衝突</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Copied" xml:space="preserve">複製</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Deleted" xml:space="preserve">刪除</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Modified" xml:space="preserve">修改</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.None" xml:space="preserve">其他</x:String>
+  <x:String x:Key="Text.WorkingCopy.Group.Renamed" xml:space="preserve">重新命名</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">顯示未追蹤檔案</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">沒有提交訊息記錄</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">沒有可套用的提交訊息範本</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">繞過 Hooks 檢查</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">重設作者</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">署名</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort" xml:space="preserve">檔案排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Ascending" xml:space="preserve">升冪</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByPath" xml:space="preserve">依路徑排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.ByStatus" xml:space="preserve">依變更狀態排序</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Descending" xml:space="preserve">降冪</x:String>
+  <x:String x:Key="Text.WorkingCopy.Sort.Tip" xml:space="preserve">檔案排序。再次點選目前的排序選項可切換升降冪。</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">已暫存</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">取消暫存選取的檔案</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">取消暫存所有檔案</x:String>
