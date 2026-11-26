@@ -49,6 +49,7 @@
         public ConflictReason ConflictReason { get; set; } = ConflictReason.None;
 
         public bool IsConflicted => WorkTree == ChangeState.Conflicted;
+        public bool IsUnstagedNew => Index == ChangeState.None && WorkTree is ChangeState.Untracked or ChangeState.Added;
         public string ConflictMarker => CONFLICT_MARKERS[(int)ConflictReason];
         public string ConflictDesc => CONFLICT_DESCS[(int)ConflictReason];
 

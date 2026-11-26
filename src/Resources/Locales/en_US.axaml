@@ -59,6 +59,22 @@
   <x:String x:Key="Text.Blame.IgnoreWhitespace">Ignore whitespace changes</x:String>
   <x:String x:Key="Text.Blame.Tips" xml:space="preserve">Holding Ctrl (on Windows/Linux) or ⌘ (on macOS) when clicking commit SHA will rebuild blame data based on that revision.</x:String>
   <x:String x:Key="Text.Blame.TypeNotSupported" xml:space="preserve">BLAME ON THIS FILE IS NOT SUPPORTED!!!</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Blue" xml:space="preserve">Blue</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Brown" xml:space="preserve">Brown</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Burgundy" xml:space="preserve">Burgundy</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Default" xml:space="preserve">Default (no color)</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Gold" xml:space="preserve">Gold</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Green" xml:space="preserve">Green</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Indigo" xml:space="preserve">Indigo</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Lime" xml:space="preserve">Lime</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Magenta" xml:space="preserve">Magenta</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Orange" xml:space="preserve">Orange</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Pink" xml:space="preserve">Pink</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Purple" xml:space="preserve">Purple</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Red" xml:space="preserve">Red</x:String>
+  <x:String x:Key="Text.Bookmark.Color.SkyBlue" xml:space="preserve">Sky Blue</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Slate" xml:space="preserve">Slate Gray</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Teal" xml:space="preserve">Teal</x:String>
   <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">Checkout ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">Checkout ${0}$ as worktree...</x:String>
   <x:String x:Key="Text.BranchCM.CompareTwo" xml:space="preserve">Compare selected 2 branches</x:String>
@@ -372,6 +388,10 @@
   <x:String x:Key="Text.DeleteTag" xml:space="preserve">Delete Tag</x:String>
   <x:String x:Key="Text.DeleteTag.Tag" xml:space="preserve">Tag:</x:String>
   <x:String x:Key="Text.DeleteTag.WithRemote" xml:space="preserve">Delete from remote repositories</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles" xml:space="preserve">Delete New Files</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Failed" xml:space="preserve">Failed to delete {0}: {1}</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Total" xml:space="preserve">Delete the following {0} unstaged new files:</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Warning" xml:space="preserve">These files will be permanently deleted from disk. Git cannot restore them.</x:String>
   <x:String x:Key="Text.Diff.Binary" xml:space="preserve">BINARY DIFF</x:String>
   <x:String x:Key="Text.Diff.Binary.ViewContentOfNew" xml:space="preserve">VIEW NEW CONTENT</x:String>
   <x:String x:Key="Text.Diff.EmptyFile" xml:space="preserve">EMPTY FILE</x:String>
@@ -441,8 +461,11 @@
   <x:String x:Key="Text.File.HexViewer.GotoAddress" xml:space="preserve">Go to address...</x:String>
   <x:String x:Key="Text.FileCM.AssumeUnchanged" xml:space="preserve">Assume unchanged</x:String>
   <x:String x:Key="Text.FileCM.CustomAction" xml:space="preserve">Custom Action</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntracked" xml:space="preserve">Delete New File...</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntrackedMulti" xml:space="preserve">Delete {0} New Files...</x:String>
   <x:String x:Key="Text.FileCM.Discard" xml:space="preserve">Discard...</x:String>
   <x:String x:Key="Text.FileCM.DiscardMulti" xml:space="preserve">Discard {0} files...</x:String>
+  <x:String x:Key="Text.FileCM.OpenRepository" xml:space="preserve">Open Current Project in File Manager</x:String>
   <x:String x:Key="Text.FileCM.ResolveUsing" xml:space="preserve">Resolve Using ${0}$</x:String>
   <x:String x:Key="Text.FileCM.SaveAsPatch" xml:space="preserve">Save as Patch...</x:String>
   <x:String x:Key="Text.FileCM.Stage" xml:space="preserve">Stage</x:String>
@@ -850,6 +873,8 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">Files with unstaged changes ({0}):</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">Open as Folder</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">Open in {0}</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShell" xml:space="preserve">Open PowerShell in Current Project</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShellFailed" xml:space="preserve">Failed to open PowerShell: {0}</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">Open in External Tools</x:String>
   <x:String x:Key="Text.Repository.Remotes" xml:space="preserve">REMOTES</x:String>
   <x:String x:Key="Text.Repository.Remotes.Add" xml:space="preserve">Add Remote</x:String>

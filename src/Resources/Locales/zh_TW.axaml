@@ -61,6 +61,22 @@
   <x:String x:Key="Text.Blame.IgnoreWhitespace">忽略空白符號變化</x:String>
   <x:String x:Key="Text.Blame.Tips" xml:space="preserve">按住 Ctrl 鍵 (Windows/Linux) 或 ⌘ 鍵 (macOS) 並點擊提交編號，將依據該次提交重新執行逐行溯源</x:String>
   <x:String x:Key="Text.Blame.TypeNotSupported" xml:space="preserve">所選擇的檔案不支援該操作!</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Blue" xml:space="preserve">寶藍</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Brown" xml:space="preserve">棕色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Burgundy" xml:space="preserve">酒紅</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Default" xml:space="preserve">預設（無顏色）</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Gold" xml:space="preserve">金黃</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Green" xml:space="preserve">綠色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Indigo" xml:space="preserve">靛藍</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Lime" xml:space="preserve">青檸</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Magenta" xml:space="preserve">洋紅</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Orange" xml:space="preserve">橙色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Pink" xml:space="preserve">玫紅</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Purple" xml:space="preserve">紫色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Red" xml:space="preserve">紅色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.SkyBlue" xml:space="preserve">天藍</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Slate" xml:space="preserve">藍灰</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Teal" xml:space="preserve">青綠</x:String>
   <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">簽出 (checkout) ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">簽出 (checkout) ${0}$ 為工作樹...</x:String>
   <x:String x:Key="Text.BranchCM.CompareTwo" xml:space="preserve">比較所選的 2 個分支</x:String>
@@ -373,6 +389,10 @@
   <x:String x:Key="Text.DeleteTag" xml:space="preserve">刪除標籤確認</x:String>
   <x:String x:Key="Text.DeleteTag.Tag" xml:space="preserve">標籤名稱:</x:String>
   <x:String x:Key="Text.DeleteTag.WithRemote" xml:space="preserve">同時刪除遠端存放庫中的此標籤</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles" xml:space="preserve">刪除新增檔案確認</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Failed" xml:space="preserve">刪除 {0} 失敗：{1}</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Total" xml:space="preserve">將刪除以下 {0} 個未暫存的新增檔案：</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Warning" xml:space="preserve">這些檔案將從磁碟永久刪除，無法透過 Git 還原。</x:String>
   <x:String x:Key="Text.Diff.Binary" xml:space="preserve">二進位檔案</x:String>
   <x:String x:Key="Text.Diff.Binary.ViewContentOfNew" xml:space="preserve">檢視新內容</x:String>
   <x:String x:Key="Text.Diff.EmptyFile" xml:space="preserve">空檔案</x:String>
@@ -436,8 +456,11 @@
   <x:String x:Key="Text.File.HexViewer.GotoAddress" xml:space="preserve">前往地址...</x:String>
   <x:String x:Key="Text.FileCM.AssumeUnchanged" xml:space="preserve">不追蹤此檔案的變更</x:String>
   <x:String x:Key="Text.FileCM.CustomAction" xml:space="preserve">自訂動作</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntracked" xml:space="preserve">刪除新增檔案...</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntrackedMulti" xml:space="preserve">刪除 {0} 個新增檔案...</x:String>
   <x:String x:Key="Text.FileCM.Discard" xml:space="preserve">捨棄變更...</x:String>
   <x:String x:Key="Text.FileCM.DiscardMulti" xml:space="preserve">捨棄已選的 {0} 個檔案變更...</x:String>
+  <x:String x:Key="Text.FileCM.OpenRepository" xml:space="preserve">在檔案總管中開啟目前專案</x:String>
   <x:String x:Key="Text.FileCM.ResolveUsing" xml:space="preserve">使用 ${0}$</x:String>
   <x:String x:Key="Text.FileCM.SaveAsPatch" xml:space="preserve">另存為修補檔 (patch)...</x:String>
   <x:String x:Key="Text.FileCM.Stage" xml:space="preserve">暫存 (add)</x:String>
@@ -839,6 +862,8 @@
   <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">有未暫存修改的檔案（{0}）：</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">此存放庫 (資料夾)</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">在 {0} 中開啟</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShell" xml:space="preserve">在目前專案資料夾開啟 PowerShell</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShellFailed" xml:space="preserve">開啟 PowerShell 失敗：{0}</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">使用外部工具開啟</x:String>
   <x:String x:Key="Text.Repository.Remotes" xml:space="preserve">遠端列表</x:String>
   <x:String x:Key="Text.Repository.Remotes.Add" xml:space="preserve">新增遠端</x:String>

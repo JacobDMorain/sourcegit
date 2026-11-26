@@ -293,6 +293,7 @@ namespace SourceGit.Views
         {
             var changes = selection.Changes;
             var menu = new ContextMenu();
+            menu.Items.Add(CreateOpenRepositoryMenuItem(repo));
 
             if (changes.Count == 1)
             {
@@ -483,6 +484,7 @@ namespace SourceGit.Views
 
                     menu.Items.Add(stage);
                     menu.Items.Add(discard);
+                    TryAddDeleteUntrackedFilesToContextMenu(menu, vm, changes);
                     menu.Items.Add(stash);
                     menu.Items.Add(patch);
                     menu.Items.Add(assumeUnchanged);
@@ -749,10 +751,7 @@ namespace SourceGit.Views
                 if (hasConflicts)
                 {
                     if (hasNonConflicts)
-                    {
-                        repo.SendNotification("Selection contains both conflict and non-conflict changes!", true);
-                        return null;
-                    }
+                        return menu;
 
                     var useTheirs = new MenuItem();
                     useTheirs.Icon = this.CreateMenuIcon("Icons.Incoming");
@@ -812,8 +811,9 @@ namespace SourceGit.Views
                         e.Handled = true;
                     };
                     menu.Items.Add(explore);
-                    menu.Items.Add(new MenuItem() { Header = "-" });
                 }
+
+                menu.Items.Add(new MenuItem() { Header = "-" });
 
                 var stage = new MenuItem();
                 stage.Header = App.Text("FileCM.StageMulti", changes.Count);
@@ -878,6 +878,7 @@ namespace SourceGit.Views
 
                 menu.Items.Add(stage);
                 menu.Items.Add(discard);
+                TryAddDeleteUntrackedFilesToContextMenu(menu, vm, changes);
                 menu.Items.Add(stash);
                 menu.Items.Add(patch);
 
@@ -939,10 +940,29 @@ namespace SourceGit.Views
             return menu;
         }
 
+        private void TryAddDeleteUntrackedFilesToContextMenu(ContextMenu menu, ViewModels.WorkingCopy vm, List<Models.Change> changes)
+        {
+            var files = changes.FindAll(c => c.IsUnstagedNew && !Directory.Exists(Native.OS.GetAbsPath(vm.Repository.FullPath, c.Path)));
+            if (files.Count == 0)
+                return;
+
+            var delete = new MenuItem();
+            delete.Header = files.Count == 1 ? App.Text("FileCM.DeleteUntracked") : App.Text("FileCM.DeleteUntrackedMulti", files.Count);
+            delete.Icon = this.CreateMenuIcon("Icons.Clear");
+            delete.Click += (_, e) =>
+            {
+                var next = UnstagedChangesView.GetNextChangeWithoutSelection();
+                vm.DeleteUntrackedFiles(files, next);
+                e.Handled = true;
+            };
+            menu.Items.Add(delete);
+        }
+
         public ContextMenu CreateContextMenuForStagedChanges(ViewModels.Repository repo, ViewModels.WorkingCopy vm, ViewModels.ChangeSelection selection)
         {
             var changes = selection.Changes;
             var menu = new ContextMenu();
+            menu.Items.Add(CreateOpenRepositoryMenuItem(repo));
 
             MenuItem ai = null;
             var services = repo.GetPreferredOpenAIServices();
@@ -1231,8 +1251,9 @@ namespace SourceGit.Views
                     };
 
                     menu.Items.Add(explore);
-                    menu.Items.Add(new MenuItem() { Header = "-" });
                 }
+
+                menu.Items.Add(new MenuItem() { Header = "-" });
 
                 var unstage = new MenuItem();
                 unstage.Header = App.Text("FileCM.UnstageMulti", changes.Count);
@@ -1335,6 +1356,22 @@ namespace SourceGit.Views
             }
 
             return menu;
+        }
+
+        private MenuItem CreateOpenRepositoryMenuItem(ViewModels.Repository repo)
+        {
+            var open = new MenuItem();
+            open.Header = App.Text("FileCM.OpenRepository");
+            open.Icon = this.CreateMenuIcon("Icons.Explore");
+            open.IsEnabled = Directory.Exists(repo.FullPath);
+            open.Click += (_, e) =>
+            {
+                if (Directory.Exists(repo.FullPath))
+                    Native.OS.OpenInFileManager(repo.FullPath);
+
+                e.Handled = true;
+            };
+            return open;
         }
 
         private void TryAddOpenFileToContextMenu(ContextMenu menu, string fullpath)

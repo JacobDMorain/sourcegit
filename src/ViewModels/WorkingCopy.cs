@@ -504,6 +504,13 @@ namespace SourceGit.ViewModels
                 _repo.ShowPopup(new Discard(_repo, changes, next));
         }
 
+        public void DeleteUntrackedFiles(List<Models.Change> changes, Models.Change next)
+        {
+            var files = changes.FindAll(c => c.IsUnstagedNew && !Directory.Exists(Native.OS.GetAbsPath(_repo.FullPath, c.Path)));
+            if (files.Count > 0 && _repo.CanCreatePopup())
+                _repo.ShowPopup(new DeleteUntrackedFiles(_repo, files, next));
+        }
+
         public void ClearFilter()
         {
             Filter = string.Empty;

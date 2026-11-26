@@ -311,6 +311,31 @@ namespace SourceGit.Native
             _backend.OpenTerminal(cwd, args);
         }
 
+        public static void OpenPowerShell(string workdir)
+        {
+            if (!OperatingSystem.IsWindows())
+                return;
+
+            try
+            {
+                var executable = _backend.FindTerminal(new Models.ShellOrTerminal("pwsh", "PowerShell", "pwsh.exe|powershell.exe"));
+                if (string.IsNullOrEmpty(executable))
+                    executable = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = executable,
+                    Arguments = "-NoExit",
+                    WorkingDirectory = workdir,
+                    UseShellExecute = true,
+                });
+            }
+            catch (Exception e)
+            {
+                Models.Notification.Send(workdir, App.Text("Repository.OpenPowerShellFailed", e.Message), true);
+            }
+        }
+
         public static void OpenWithDefaultEditor(string file)
         {
             _backend.OpenWithDefaultEditor(file);

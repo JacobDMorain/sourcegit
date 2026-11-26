@@ -63,6 +63,22 @@
   <x:String x:Key="Text.Blame.IgnoreWhitespace">忽略空白符变化</x:String>
   <x:String x:Key="Text.Blame.Tips" xml:space="preserve">按住 Ctrl (Windows及Linux平台) 或 ⌘ (macOS平台) 键并点击提交哈希将基于所选的提交重新计算逐行追溯</x:String>
   <x:String x:Key="Text.Blame.TypeNotSupported" xml:space="preserve">选中文件不支持该操作!!!</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Blue" xml:space="preserve">宝蓝</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Brown" xml:space="preserve">棕色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Burgundy" xml:space="preserve">酒红</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Default" xml:space="preserve">默认（无颜色）</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Gold" xml:space="preserve">金黄</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Green" xml:space="preserve">绿色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Indigo" xml:space="preserve">靛蓝</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Lime" xml:space="preserve">青柠</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Magenta" xml:space="preserve">品红</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Orange" xml:space="preserve">橙色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Pink" xml:space="preserve">玫红</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Purple" xml:space="preserve">紫色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Red" xml:space="preserve">红色</x:String>
+  <x:String x:Key="Text.Bookmark.Color.SkyBlue" xml:space="preserve">天蓝</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Slate" xml:space="preserve">蓝灰</x:String>
+  <x:String x:Key="Text.Bookmark.Color.Teal" xml:space="preserve">青绿</x:String>
   <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">检出(checkout) ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">检出 ${0}$ 为新工作树...</x:String>
   <x:String x:Key="Text.BranchCM.CompareTwo" xml:space="preserve">比较选中的 2 个分支</x:String>
@@ -376,6 +392,10 @@
   <x:String x:Key="Text.DeleteTag" xml:space="preserve">删除标签确认</x:String>
   <x:String x:Key="Text.DeleteTag.Tag" xml:space="preserve">标签名 ：</x:String>
   <x:String x:Key="Text.DeleteTag.WithRemote" xml:space="preserve">同时删除远程仓库中的此标签</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles" xml:space="preserve">删除新增文件确认</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Failed" xml:space="preserve">删除 {0} 失败：{1}</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Total" xml:space="preserve">将删除以下 {0} 个未暂存的新增文件：</x:String>
+  <x:String x:Key="Text.DeleteUntrackedFiles.Warning" xml:space="preserve">这些文件将从磁盘永久删除，无法通过 Git 恢复。</x:String>
   <x:String x:Key="Text.Diff.Binary" xml:space="preserve">二进制文件</x:String>
   <x:String x:Key="Text.Diff.Binary.ViewContentOfNew" xml:space="preserve">查看新内容</x:String>
   <x:String x:Key="Text.Diff.EmptyFile" xml:space="preserve">空文件</x:String>
@@ -445,8 +465,11 @@
   <x:String x:Key="Text.File.HexViewer.GotoAddress" xml:space="preserve">定位地址...</x:String>
   <x:String x:Key="Text.FileCM.AssumeUnchanged" xml:space="preserve">不跟踪此文件的更改</x:String>
   <x:String x:Key="Text.FileCM.CustomAction" xml:space="preserve">自定义操作</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntracked" xml:space="preserve">删除新增文件...</x:String>
+  <x:String x:Key="Text.FileCM.DeleteUntrackedMulti" xml:space="preserve">删除 {0} 个新增文件...</x:String>
   <x:String x:Key="Text.FileCM.Discard" xml:space="preserve">放弃更改...</x:String>
   <x:String x:Key="Text.FileCM.DiscardMulti" xml:space="preserve">放弃 {0} 个文件的更改...</x:String>
+  <x:String x:Key="Text.FileCM.OpenRepository" xml:space="preserve">在资源管理器中打开当前项目</x:String>
   <x:String x:Key="Text.FileCM.ResolveUsing" xml:space="preserve">应用 ${0}$</x:String>
   <x:String x:Key="Text.FileCM.SaveAsPatch" xml:space="preserve">另存为补丁...</x:String>
   <x:String x:Key="Text.FileCM.Stage" xml:space="preserve">暂存(add)</x:String>
@@ -854,6 +877,8 @@
   <x:String x:Key="Text.Repository.Notifications.UnstagedFiles" xml:space="preserve">存在未暂存修改的文件（{0}）：</x:String>
   <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">本仓库（文件夹）</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">在 {0} 中打开</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShell" xml:space="preserve">在当前项目文件夹打开 PowerShell</x:String>
+  <x:String x:Key="Text.Repository.OpenPowerShellFailed" xml:space="preserve">打开 PowerShell 失败：{0}</x:String>
   <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">使用外部工具打开</x:String>
   <x:String x:Key="Text.Repository.Remotes" xml:space="preserve">远程列表</x:String>
   <x:String x:Key="Text.Repository.Remotes.Add" xml:space="preserve">添加远程</x:String>

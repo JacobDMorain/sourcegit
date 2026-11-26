@@ -18,6 +18,22 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private void OpenPowerShell(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo && Directory.Exists(repo.FullPath))
+                Native.OS.OpenPowerShell(repo.FullPath);
+
+            e.Handled = true;
+        }
+
+        private void OpenProjectFolder(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo && Directory.Exists(repo.FullPath))
+                Native.OS.OpenInFileManager(repo.FullPath);
+
+            e.Handled = true;
+        }
+
         private void OpenWithExternalTools(object sender, RoutedEventArgs ev)
         {
             if (sender is Button button && DataContext is ViewModels.Repository repo)
