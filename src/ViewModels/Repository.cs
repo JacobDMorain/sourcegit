@@ -671,7 +671,7 @@ namespace SourceGit.ViewModels
             });
         }
 
-        public async Task FetchAsync(bool autoStart)
+        public async Task FetchAsync(bool autoStart, bool forceRefresh = false)
         {
             if (!CanCreatePopup())
                 return;
@@ -683,9 +683,9 @@ namespace SourceGit.ViewModels
             }
 
             if (autoStart)
-                await ShowAndStartPopupAsync(new Fetch(this));
+                await ShowAndStartPopupAsync(new Fetch(this, forceRefresh: forceRefresh));
             else
-                ShowPopup(new Fetch(this));
+                ShowPopup(new Fetch(this, forceRefresh: forceRefresh));
         }
 
         public async Task PullAsync(bool autoStart)
@@ -1170,13 +1170,18 @@ namespace SourceGit.ViewModels
 
         public void RefreshBranches()
         {
+            _ = RefreshBranchesAsync();
+        }
+
+        public async Task RefreshBranchesAsync()
+        {
             if (_cancellationRefreshBranches is { IsCancellationRequested: false })
                 _cancellationRefreshBranches.Cancel();
 
             _cancellationRefreshBranches = new CancellationTokenSource();
             var token = _cancellationRefreshBranches.Token;
 
-            Task.Run(async () =>
+            await Task.Run(async () =>
             {
                 var branches = await new Commands.QueryBranches(FullPath).GetResultAsync().ConfigureAwait(false);
                 var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync().ConfigureAwait(false);
@@ -1209,7 +1214,7 @@ namespace SourceGit.ViewModels
                     var hasPendingPullOrPush = CurrentBranch?.IsTrackStatusVisible ?? false;
                     GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasPendingPullOrPush, !hasPendingPullOrPush);
                 });
-            }, token);
+            });
         }
 
         public void RefreshWorktrees()
@@ -1468,14 +1473,33 @@ namespace SourceGit.ViewModels
             }
             else
             {
+                await RefreshBranchesAsync();
+                if (!CanCreatePopup())
+                    return;
+
+                var remoteBranch = _branches.Find(b => b.FullName.Equals(branch.FullName, StringComparison.Ordinal));
+                if (remoteBranch == null)
+                {
+                    SendNotification(App.Text("Checkout.RemoteBranch.Missing", branch.FriendlyName), true);
+                    return;
+                }
+
+                branch = remoteBranch;
+                var hasLocalCommits = false;
                 foreach (var b in _branches)
                 {
                     if (b.IsLocal &&
                         !string.IsNullOrEmpty(b.Upstream) &&
-                        b.Upstream.Equals(branch.FullName, StringComparison.Ordinal) &&
-                        b.Ahead.Count == 0)
+                        b.Upstream.Equals(branch.FullName, StringComparison.Ordinal))
                     {
-                        if (b.Behind.Count > 0)
+                        var mergeBase = await new Commands.MergeBase(FullPath, b.Head, branch.Head).GetResultAsync();
+                        if (!mergeBase.Equals(b.Head, StringComparison.Ordinal))
+                        {
+                            hasLocalCommits = true;
+                            continue;
+                        }
+
+                        if (!b.Head.Equals(branch.Head, StringComparison.Ordinal))
                             ShowPopup(new CheckoutAndFastForward(this, b, branch));
                         else if (!b.IsCurrent)
                             await CheckoutBranchAsync(b);
@@ -1483,6 +1507,9 @@ namespace SourceGit.ViewModels
                         return;
                     }
                 }
+
+                if (hasLocalCommits)
+                    SendNotification(App.Text("Checkout.RemoteBranch.LocalCommits"), true);
 
                 ShowPopup(new CreateBranch(this, branch));
             }

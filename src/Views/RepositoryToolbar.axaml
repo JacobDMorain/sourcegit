@@ -35,6 +35,14 @@
         <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
       </Button>
 
+      <Button x:Name="ForceRefreshRemotesButton"
+              Classes="icon_button" Width="32" Margin="4,0,0,0"
+              Click="ForceRefreshRemotes"
+              AutomationProperties.Name="{DynamicResource Text.Fetch.ForceRefresh}"
+              ToolTip.Tip="{DynamicResource Text.Fetch.ForceRefresh.Tip}">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.Loading}"/>
+      </Button>
+
       <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Tapped="Pull" IsVisible="{Binding !IsBare}" IsEnabled="{Binding !IsBare}">
         <ToolTip.Tip>
           <StackPanel Orientation="Vertical">

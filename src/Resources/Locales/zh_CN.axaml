@@ -132,6 +132,8 @@
   <x:String x:Key="Text.ChangeSubmoduleUrl.URL" xml:space="preserve">远程地址 ：</x:String>
   <x:String x:Key="Text.Checkout" xml:space="preserve">检出(checkout)分支</x:String>
   <x:String x:Key="Text.Checkout.LocalChanges" xml:space="preserve">未提交更改 ：</x:String>
+  <x:String x:Key="Text.Checkout.RemoteBranch.LocalCommits" xml:space="preserve">关联的本地分支包含远程没有的提交，无法直接快进。已保留这些提交；请使用其他分支名称检出远程版本。</x:String>
+  <x:String x:Key="Text.Checkout.RemoteBranch.Missing" xml:space="preserve">无法读取分支“{0}”，它可能已被删除。请刷新远程分支后重试。</x:String>
   <x:String x:Key="Text.Checkout.Target" xml:space="preserve">目标分支 ：</x:String>
   <x:String x:Key="Text.Checkout.WarnLostCommits" xml:space="preserve">您当前游离的HEAD包含未被任何分支及标签引用的提交！是否继续？</x:String>
   <x:String x:Key="Text.Checkout.WarnUpdatingSubmodules" xml:space="preserve">以下子模块需要更新：{0}是否立即更新？</x:String>
@@ -457,6 +459,9 @@
   <x:String x:Key="Text.Fetch" xml:space="preserve">拉取(fetch)</x:String>
   <x:String x:Key="Text.Fetch.AllRemotes" xml:space="preserve">拉取所有的远程仓库</x:String>
   <x:String x:Key="Text.Fetch.Force" xml:space="preserve">强制覆盖本地REFs</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh" xml:space="preserve">强制刷新远程分支</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh.Success" xml:space="preserve">远程分支已刷新，现在可以检出更新后的分支。</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh.Tip" xml:space="preserve">强制更新远程分支引用，并清理远程已删除分支的引用。刷新完成后再检出分支。</x:String>
   <x:String x:Key="Text.Fetch.NoTags" xml:space="preserve">不拉取远程标签</x:String>
   <x:String x:Key="Text.Fetch.Remote" xml:space="preserve">远程仓库 ：</x:String>
   <x:String x:Key="Text.Fetch.Title" xml:space="preserve">拉取远程仓库内容</x:String>

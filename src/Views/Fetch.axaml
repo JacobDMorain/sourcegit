@@ -15,10 +15,21 @@
       <TextBlock FontSize="18"
                  Margin="8,0,0,0"
                  Classes="bold"
+                 IsVisible="{Binding !ForceRefresh}"
                  Text="{DynamicResource Text.Fetch.Title}"/>
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 IsVisible="{Binding ForceRefresh}"
+                 Text="{DynamicResource Text.Fetch.ForceRefresh}"/>
     </StackPanel>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto,32" ColumnDefinitions="120,*">
+    <TextBlock Margin="0,16,0,0"
+               TextWrapping="Wrap"
+               IsVisible="{Binding ForceRefresh}"
+               Text="{DynamicResource Text.Fetch.ForceRefresh.Tip}"/>
+
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto,32" ColumnDefinitions="120,*" IsEnabled="{Binding !ForceRefresh}">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"

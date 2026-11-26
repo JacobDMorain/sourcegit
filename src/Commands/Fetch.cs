@@ -4,7 +4,7 @@ namespace SourceGit.Commands
 {
     public class Fetch : Command
     {
-        public Fetch(string repo, Models.Remote remote, bool noTags, bool force)
+        public Fetch(string repo, Models.Remote remote, bool noTags, bool force, bool forceRefresh = false)
         {
             WorkingDirectory = repo;
             Context = repo;
@@ -12,10 +12,20 @@ namespace SourceGit.Commands
 
             var builder = new StringBuilder(512);
             builder.Append("fetch --progress --verbose ");
-            builder.Append(noTags ? "--no-tags " : "--tags ");
-            if (force)
-                builder.Append("--force ");
-            builder.Append(remote.Name);
+            if (forceRefresh)
+            {
+                // Limit forced updates and pruning to remote branches, regardless of configured refspecs.
+                builder.Append("--force --prune --no-prune-tags --no-tags --refmap= ");
+                builder.Append(remote.Name.Quoted()).Append(' ');
+                builder.Append($"+refs/heads/*:refs/remotes/{remote.Name}/*".Quoted());
+            }
+            else
+            {
+                builder.Append(noTags ? "--no-tags " : "--tags ");
+                if (force)
+                    builder.Append("--force ");
+                builder.Append(remote.Name.Quoted());
+            }
 
             Args = builder.ToString();
         }

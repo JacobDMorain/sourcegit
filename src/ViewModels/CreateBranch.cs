@@ -139,9 +139,27 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog($"Create Branch '{_name}'");
             Use(log);
 
+            var revision = _baseOnRevision;
+            var head = _head;
+            var committerDate = _committerDate;
+            if (BasedOn is Models.Branch { IsLocal: false } remoteBranch)
+            {
+                var commit = await new Commands.QuerySingleCommit(_repo.FullPath, remoteBranch.FullName).GetResultAsync();
+                if (commit == null)
+                {
+                    _repo.SendNotification(App.Text("Checkout.RemoteBranch.Missing", remoteBranch.FriendlyName), true);
+                    log.Complete();
+                    return false;
+                }
+
+                revision = commit.SHA;
+                head = commit.SHA;
+                committerDate = commit.CommitterTime;
+            }
+
             if (CheckoutAfterCreated)
             {
-                if (_repo.CurrentBranch is { IsDetachedHead: true } && !_repo.CurrentBranch.Head.Equals(_baseOnRevision, StringComparison.Ordinal))
+                if (_repo.CurrentBranch is { IsDetachedHead: true } && !_repo.CurrentBranch.Head.Equals(revision, StringComparison.Ordinal))
                 {
                     var refs = await new Commands.QueryRefsContainsCommit(_repo.FullPath, _repo.CurrentBranch.Head).GetResultAsync();
                     if (refs.Count == 0)
@@ -158,8 +176,8 @@ namespace SourceGit.ViewModels
             {
                 Name = _name,
                 FullName = $"refs/heads/{_name}",
-                CommitterDate = _committerDate,
-                Head = _head,
+                CommitterDate = committerDate,
+                Head = head,
                 IsLocal = true,
             };
 
@@ -171,7 +189,7 @@ namespace SourceGit.ViewModels
                 {
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, false, _allowOverwrite);
+                        .BranchAsync(_name, revision, false, _allowOverwrite);
                 }
                 else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
                 {
@@ -193,13 +211,13 @@ namespace SourceGit.ViewModels
 
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, false, _allowOverwrite);
+                        .BranchAsync(_name, revision, false, _allowOverwrite);
                 }
                 else
                 {
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, true, _allowOverwrite);
+                        .BranchAsync(_name, revision, true, _allowOverwrite);
                 }
 
                 if (succ)
@@ -216,7 +234,7 @@ namespace SourceGit.ViewModels
             {
                 succ = await new Commands.Branch(_repo.FullPath, _name)
                     .Use(log)
-                    .CreateAsync(_baseOnRevision, _allowOverwrite);
+                    .CreateAsync(revision, _allowOverwrite);
             }
 
             if (succ)
@@ -242,7 +260,7 @@ namespace SourceGit.ViewModels
             }
 
             log.Complete();
-            return true;
+            return succ;
         }
 
         private void UpdateOverrideTip()

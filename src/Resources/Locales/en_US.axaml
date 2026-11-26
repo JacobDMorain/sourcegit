@@ -128,6 +128,8 @@
   <x:String x:Key="Text.ChangeSubmoduleUrl.URL" xml:space="preserve">URL:</x:String>
   <x:String x:Key="Text.Checkout" xml:space="preserve">Checkout Branch</x:String>
   <x:String x:Key="Text.Checkout.LocalChanges" xml:space="preserve">Local Changes:</x:String>
+  <x:String x:Key="Text.Checkout.RemoteBranch.LocalCommits" xml:space="preserve">The local branch has commits that are absent from the remote branch and cannot be fast-forwarded. These commits are preserved. Use a different branch name to check out the remote version.</x:String>
+  <x:String x:Key="Text.Checkout.RemoteBranch.Missing" xml:space="preserve">Could not read branch '{0}'. It may have been deleted. Refresh remote branches and try again.</x:String>
   <x:String x:Key="Text.Checkout.Target" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.Checkout.WarnLostCommits" xml:space="preserve">Your current HEAD contains commit(s) not connected to any branches/tags! Do you want to continue?</x:String>
   <x:String x:Key="Text.Checkout.WarnUpdatingSubmodules" xml:space="preserve">The following submodules need to be updated:{0}Do you want to update them?</x:String>
@@ -453,6 +455,9 @@
   <x:String x:Key="Text.Fetch" xml:space="preserve">Fetch</x:String>
   <x:String x:Key="Text.Fetch.AllRemotes" xml:space="preserve">Fetch all remotes</x:String>
   <x:String x:Key="Text.Fetch.Force" xml:space="preserve">Force override local refs</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh" xml:space="preserve">Force Refresh Remote Branches</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh.Success" xml:space="preserve">Remote branches refreshed. You can now check out the updated branches.</x:String>
+  <x:String x:Key="Text.Fetch.ForceRefresh.Tip" xml:space="preserve">Force update remote branch refs and prune refs for deleted remote branches. Check out a branch after the refresh completes.</x:String>
   <x:String x:Key="Text.Fetch.NoTags" xml:space="preserve">Fetch without tags</x:String>
   <x:String x:Key="Text.Fetch.Remote" xml:space="preserve">Remote:</x:String>
   <x:String x:Key="Text.Fetch.Title" xml:space="preserve">Fetch Remote Changes</x:String>

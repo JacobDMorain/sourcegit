@@ -1146,6 +1146,16 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
 
+            var forceRefresh = new MenuItem();
+            forceRefresh.Header = App.Text("Fetch.ForceRefresh");
+            forceRefresh.Icon = this.CreateMenuIcon("Icons.Loading");
+            forceRefresh.Click += async (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                    await repo.ShowAndStartPopupAsync(new ViewModels.Fetch(repo, remote, forceRefresh: true));
+                e.Handled = true;
+            };
+
             var prune = new MenuItem();
             prune.Header = App.Text("RemoteCM.Prune");
             prune.Icon = this.CreateMenuIcon("Icons.Clean");
@@ -1157,6 +1167,7 @@ namespace SourceGit.Views
             };
 
             menu.Items.Add(fetch);
+            menu.Items.Add(forceRefresh);
             menu.Items.Add(prune);
             menu.Items.Add(new MenuItem() { Header = "-" });
 

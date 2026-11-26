@@ -16,12 +16,17 @@ namespace SourceGit.ViewModels
             get;
         }
 
+        public bool ForceRefresh
+        {
+            get;
+        }
+
         public bool FetchAllRemotes
         {
             get => _fetchAllRemotes;
             set
             {
-                if (SetProperty(ref _fetchAllRemotes, value) && IsFetchAllRemoteVisible)
+                if (!ForceRefresh && SetProperty(ref _fetchAllRemotes, value) && IsFetchAllRemoteVisible)
                     _repo.UIStates.FetchAllRemotes = value;
             }
         }
@@ -34,21 +39,30 @@ namespace SourceGit.ViewModels
 
         public bool NoTags
         {
-            get => _repo.UIStates.FetchWithoutTags;
-            set => _repo.UIStates.FetchWithoutTags = value;
+            get => ForceRefresh || _repo.UIStates.FetchWithoutTags;
+            set
+            {
+                if (!ForceRefresh)
+                    _repo.UIStates.FetchWithoutTags = value;
+            }
         }
 
         public bool Force
         {
-            get => _repo.UIStates.EnableForceOnFetch;
-            set => _repo.UIStates.EnableForceOnFetch = value;
+            get => ForceRefresh || _repo.UIStates.EnableForceOnFetch;
+            set
+            {
+                if (!ForceRefresh)
+                    _repo.UIStates.EnableForceOnFetch = value;
+            }
         }
 
-        public Fetch(Repository repo, Models.Remote preferredRemote = null)
+        public Fetch(Repository repo, Models.Remote preferredRemote = null, bool forceRefresh = false)
         {
             _repo = repo;
+            ForceRefresh = forceRefresh;
             IsFetchAllRemoteVisible = repo.Remotes.Count > 1 && preferredRemote == null;
-            _fetchAllRemotes = IsFetchAllRemoteVisible && _repo.UIStates.FetchAllRemotes;
+            _fetchAllRemotes = IsFetchAllRemoteVisible && (forceRefresh || _repo.UIStates.FetchAllRemotes);
             CanTerminate = true;
 
             if (preferredRemote != null)
@@ -71,22 +85,22 @@ namespace SourceGit.ViewModels
             using var lockWatcher = _repo.LockWatcher();
 
             var navigateToUpstreamHEAD = _repo.IsDashboardVisible &&
-                _repo.Histories.SelectedCommits.Count == 1 &&
+                _repo.Histories?.SelectedCommits.Count == 1 &&
                 _repo.Histories.SelectedCommits[0].IsCurrentHead;
 
-            var notags = _repo.UIStates.FetchWithoutTags;
-            var force = _repo.UIStates.EnableForceOnFetch;
-            var log = _repo.CreateLog("Fetch");
+            var log = _repo.CreateLog(ForceRefresh ? "Force Refresh Remote Branches" : "Fetch");
             Use(log);
 
-            _cancellation = new CancellationTokenSource();
+            using var cancellation = new CancellationTokenSource();
+            _cancellation = cancellation;
             var token = _cancellation.Token;
+            var succ = true;
 
             if (FetchAllRemotes)
             {
                 foreach (var remote in _repo.Remotes)
                 {
-                    await new Commands.Fetch(_repo.FullPath, remote, notags, force)
+                    succ &= await new Commands.Fetch(_repo.FullPath, remote, NoTags, Force, ForceRefresh)
                         .WithCancellation(token)
                         .Use(log)
                         .ExecAsync();
@@ -97,7 +111,7 @@ namespace SourceGit.ViewModels
             }
             else
             {
-                await new Commands.Fetch(_repo.FullPath, SelectedRemote, notags, force)
+                succ = await new Commands.Fetch(_repo.FullPath, SelectedRemote, NoTags, Force, ForceRefresh)
                     .WithCancellation(token)
                     .Use(log)
                     .ExecAsync();
@@ -105,7 +119,11 @@ namespace SourceGit.ViewModels
 
             log.Complete();
 
-            if (navigateToUpstreamHEAD && !token.IsCancellationRequested)
+            await _repo.RefreshBranchesAsync();
+            if (!NoTags)
+                _repo.RefreshTags();
+
+            if (succ && navigateToUpstreamHEAD && !token.IsCancellationRequested)
             {
                 var upstream = _repo.CurrentBranch?.Upstream;
                 if (!string.IsNullOrEmpty(upstream))
@@ -115,11 +133,16 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            if (!token.IsCancellationRequested)
+            if (succ && !token.IsCancellationRequested)
+            {
                 _repo.MarkFetched();
+                if (ForceRefresh)
+                    _repo.SendNotification(App.Text("Fetch.ForceRefresh.Success"));
+            }
 
+            _repo.RefreshCommits();
             _cancellation = null;
-            return true;
+            return succ || token.IsCancellationRequested;
         }
 
         public override void Terminate()

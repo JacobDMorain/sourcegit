@@ -44,6 +44,24 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog($"Checkout and Fast-Forward '{LocalBranch.Name}' ...");
             Use(log);
 
+            var branches = await new Commands.QueryBranches(_repo.FullPath).GetResultAsync();
+            var local = branches.Find(b => b.FullName == LocalBranch.FullName);
+            var remote = branches.Find(b => b.FullName == RemoteBranch.FullName);
+            if (local == null || remote == null)
+            {
+                _repo.SendNotification(App.Text("Checkout.RemoteBranch.Missing", remote == null ? RemoteBranch.FriendlyName : LocalBranch.Name), true);
+                log.Complete();
+                return false;
+            }
+
+            var mergeBase = await new Commands.MergeBase(_repo.FullPath, local.Head, remote.Head).GetResultAsync();
+            if (mergeBase != local.Head)
+            {
+                _repo.SendNotification(App.Text("Checkout.RemoteBranch.LocalCommits"), true);
+                log.Complete();
+                return false;
+            }
+
             if (_repo.CurrentBranch is { IsDetachedHead: true })
             {
                 var refs = await new Commands.QueryRefsContainsCommit(_repo.FullPath, _repo.CurrentBranch.Head).GetResultAsync();
@@ -61,9 +79,7 @@ namespace SourceGit.ViewModels
 
             if (DealWithLocalChanges == Models.DealWithLocalChanges.DoNothing)
             {
-                succ = await new Commands.Checkout(_repo.FullPath)
-                    .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, false, true);
+                succ = await CheckoutAsync(remote.Head, false, log);
             }
             else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
             {
@@ -83,15 +99,11 @@ namespace SourceGit.ViewModels
                     needPopStash = true;
                 }
 
-                succ = await new Commands.Checkout(_repo.FullPath)
-                    .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, false, true);
+                succ = await CheckoutAsync(remote.Head, false, log);
             }
             else
             {
-                succ = await new Commands.Checkout(_repo.FullPath)
-                    .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, true, true);
+                succ = await CheckoutAsync(remote.Head, true, log);
             }
 
             if (succ)
@@ -102,22 +114,29 @@ namespace SourceGit.ViewModels
                     await new Commands.Stash(_repo.FullPath)
                         .Use(log)
                         .PopAsync("stash@{0}");
-
-                LocalBranch.Behind.Clear();
-                LocalBranch.Head = RemoteBranch.Head;
-                LocalBranch.CommitterDate = RemoteBranch.CommitterDate;
-
-                _repo.RefreshAfterCheckoutBranch(LocalBranch);
             }
-            else
-            {
-                _repo.MarkWorkingCopyDirtyManually();
-            }
+
+            await _repo.RefreshBranchesAsync();
+            if (_repo.CurrentBranch != null)
+                _repo.RefreshAfterCheckoutBranch(_repo.CurrentBranch);
 
             log.Complete();
             return succ;
         }
 
-        private Repository _repo;
+        private async Task<bool> CheckoutAsync(string remoteHead, bool force, Models.ICommandLog log)
+        {
+            var succ = await new Commands.Checkout(_repo.FullPath)
+                .Use(log)
+                .BranchAsync(LocalBranch.Name, force);
+            if (!succ)
+                return false;
+
+            return await new Commands.Merge(_repo.FullPath, remoteHead, "--ff-only", false)
+                .Use(log)
+                .ExecAsync();
+        }
+
+        private readonly Repository _repo;
     }
 }

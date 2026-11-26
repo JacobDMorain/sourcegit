@@ -187,6 +187,14 @@ namespace SourceGit.Views
             }
         }
 
+        private async void ForceRefreshRemotes(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+                await repo.FetchAsync(true, forceRefresh: true);
+
+            e.Handled = true;
+        }
+
         private async void FetchDirectlyByHotKey(object sender, RoutedEventArgs e)
         {
             if (App.GetLauncher() is { CommandPalette: { } } launcher)
