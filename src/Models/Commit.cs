@@ -39,6 +39,12 @@ namespace SourceGit.Models
         public bool HasDecorators => Decorators.Count > 0;
         public string FirstParentToCompare => Parents.Count > 0 ? $"{SHA}^" : EmptyTreeHash.Guess(SHA);
 
+        public CommitMergeGroup MergeGroup
+        {
+            get => _mergeGroup;
+            set => SetProperty(ref _mergeGroup, value);
+        }
+
         public string GetFriendlyName()
         {
             var branchDecorator = Decorators.Find(x => x.Type is DecoratorType.LocalBranchHead or DecoratorType.RemoteBranchHead);
@@ -126,6 +132,7 @@ namespace SourceGit.Models
         }
 
         private bool _isHighlightedInGraph = false;
+        private CommitMergeGroup _mergeGroup = null;
     }
 
     public class CommitFullMessage

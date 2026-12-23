@@ -564,6 +564,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph" xml:space="preserve">HIGHLIGHTS IN GRAPH</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.All" xml:space="preserve">All</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">Current Branch Only</x:String>
+  <x:String x:Key="Text.Histories.Mainline" xml:space="preserve">Current branch mainline (collapse merged commits)</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Collapse" xml:space="preserve">Collapse {0} merged commits</x:String>
+  <x:String x:Key="Text.Histories.Mainline.CollapseCount" xml:space="preserve">Collapse merged commits ({0}/{1})</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Expand" xml:space="preserve">Expand merged commits</x:String>
+  <x:String x:Key="Text.Histories.Mainline.ExpandCount" xml:space="preserve">Expand {0} merged commits</x:String>
+  <x:String x:Key="Text.Histories.Mainline.LoadFailed" xml:space="preserve">Failed to load merged commits. Refresh the history and try again.</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Loading" xml:space="preserve">Loading merged commits...</x:String>
+  <x:String x:Key="Text.Histories.Mainline.LoadMore" xml:space="preserve">Load more</x:String>
+  <x:String x:Key="Text.Histories.Mainline.ToggleTip" xml:space="preserve">Show the current branch as the mainline. Expand or collapse the commits introduced by each merge using the button beside it.</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Current Branch &amp; Selected Commits</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Selected Commits Only</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Selected Commits (First-parent Only)</x:String>

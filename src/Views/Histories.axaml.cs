@@ -523,6 +523,41 @@ namespace SourceGit.Views
             _resizingAuthorColumn = false;
         }
 
+        private async void OnMergeGroupLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: Models.Commit commit } && DataContext is ViewModels.Histories histories)
+                await histories.CountMergeCommitsAsync(commit);
+        }
+
+        private async void OnMergeGroupDataContextChanged(object sender, EventArgs e)
+        {
+            if (sender is Button { DataContext: Models.Commit commit, IsLoaded: true } && DataContext is ViewModels.Histories histories)
+                await histories.CountMergeCommitsAsync(commit);
+        }
+
+        private void OnMergeGroupDoubleTapped(object sender, TappedEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private async void OnToggleMergeGroup(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (sender is Button { DataContext: Models.Commit commit } && DataContext is ViewModels.Histories histories)
+            {
+                await histories.ToggleMergeAsync(commit);
+                if (histories.Commits.Contains(commit))
+                    CommitListContainer.ScrollIntoView(commit, null);
+            }
+        }
+
+        private async void OnLoadMoreMergeCommits(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (sender is Button { DataContext: Models.Commit commit } && DataContext is ViewModels.Histories histories)
+                await histories.LoadMoreMergeCommitsAsync(commit);
+        }
+
         private void OnOpenAdvancedOptions(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button)
@@ -562,6 +597,17 @@ namespace SourceGit.Views
             showFlags.Header = new TextBlock() { Text = App.Text("Repository.ShowFlags"), FontWeight = FontWeight.Bold };
             showFlags.IsEnabled = false;
 
+            var mainlineView = new MenuItem();
+            mainlineView.Header = App.Text("Histories.Mainline");
+            ToolTip.SetTip(mainlineView, App.Text("Histories.Mainline.ToggleTip"));
+            if (histories.UseMainlineView)
+                mainlineView.Icon = this.CreateMenuIcon("Icons.Check");
+            mainlineView.Click += (_, ev) =>
+            {
+                histories.UseMainlineView = !histories.UseMainlineView;
+                ev.Handled = true;
+            };
+
             var reflog = new MenuItem();
             reflog.Header = App.Text("Repository.ShowLostCommits");
             reflog.Tag = "--reflog";
@@ -577,6 +623,7 @@ namespace SourceGit.Views
             var firstParentOnly = new MenuItem();
             firstParentOnly.Header = App.Text("Repository.ShowFirstParentOnly");
             firstParentOnly.Tag = "--first-parent";
+            firstParentOnly.IsEnabled = !histories.UseMainlineView;
             if (histories.HasShowFlag(Models.HistoryShowFlags.FirstParentOnly))
                 firstParentOnly.Icon = this.CreateMenuIcon("Icons.Check");
             firstParentOnly.Click += (_, ev) =>
@@ -588,6 +635,7 @@ namespace SourceGit.Views
             var simplifyByDecoration = new MenuItem();
             simplifyByDecoration.Header = App.Text("Repository.ShowDecoratedCommitsOnly");
             simplifyByDecoration.Tag = "--simplify-by-decoration";
+            simplifyByDecoration.IsEnabled = !histories.UseMainlineView;
             if (histories.HasShowFlag(Models.HistoryShowFlags.SimplifyByDecoration))
                 simplifyByDecoration.Icon = this.CreateMenuIcon("Icons.Check");
             simplifyByDecoration.Click += (_, ev) =>
@@ -603,6 +651,7 @@ namespace SourceGit.Views
             var dateOrder = new MenuItem();
             dateOrder.Header = App.Text("Repository.HistoriesOrder.ByDate");
             dateOrder.Tag = "--date-order";
+            dateOrder.IsEnabled = !histories.UseMainlineView;
             if (!histories.EnableTopoOrder)
                 dateOrder.Icon = this.CreateMenuIcon("Icons.Check");
             dateOrder.Click += (_, ev) =>
@@ -614,6 +663,7 @@ namespace SourceGit.Views
             var topoOrder = new MenuItem();
             topoOrder.Header = App.Text("Repository.HistoriesOrder.Topo");
             topoOrder.Tag = "--topo-order";
+            topoOrder.IsEnabled = !histories.UseMainlineView;
             if (histories.EnableTopoOrder)
                 topoOrder.Icon = this.CreateMenuIcon("Icons.Check");
             topoOrder.Click += (_, ev) =>
@@ -727,6 +777,7 @@ namespace SourceGit.Views
             menu.Items.Add(vertical);
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(showFlags);
+            menu.Items.Add(mainlineView);
             menu.Items.Add(reflog);
             menu.Items.Add(firstParentOnly);
             menu.Items.Add(simplifyByDecoration);

@@ -568,6 +568,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph" xml:space="preserve">上色分支</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.All" xml:space="preserve">全部</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">僅目前分支</x:String>
+  <x:String x:Key="Text.Histories.Mainline" xml:space="preserve">目前分支主幹檢視（摺疊合入提交）</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Collapse" xml:space="preserve">收起 {0} 個合入提交</x:String>
+  <x:String x:Key="Text.Histories.Mainline.CollapseCount" xml:space="preserve">收起合入提交（{0}/{1}）</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Expand" xml:space="preserve">展開合入提交</x:String>
+  <x:String x:Key="Text.Histories.Mainline.ExpandCount" xml:space="preserve">展開 {0} 個合入提交</x:String>
+  <x:String x:Key="Text.Histories.Mainline.LoadFailed" xml:space="preserve">載入合入提交失敗，請重新整理歷史後再試。</x:String>
+  <x:String x:Key="Text.Histories.Mainline.Loading" xml:space="preserve">正在載入合入提交...</x:String>
+  <x:String x:Key="Text.Histories.Mainline.LoadMore" xml:space="preserve">載入更多</x:String>
+  <x:String x:Key="Text.Histories.Mainline.ToggleTip" xml:space="preserve">以目前分支為主幹，透過合併節點旁的按鈕展開或收起此次合入的提交。</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">目前分支和選取的提交</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">僅選取的提交</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">僅選取的提交 (First-parent 模式)</x:String>

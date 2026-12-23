@@ -57,6 +57,8 @@ namespace SourceGit.Models
             set;
         } = CommitGraphHighlighting.All;
 
+        public bool UseMainlineView { get; set; } = false;
+
         public BranchSortMode LocalBranchSortMode
         {
             get;

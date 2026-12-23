@@ -1350,6 +1350,7 @@ namespace SourceGit.ViewModels
 
             _cancellationRefreshCommits = new CancellationTokenSource();
             var token = _cancellationRefreshCommits.Token;
+            var useMainlineView = _uiStates.UseMainlineView;
 
             Task.Run(async () =>
             {
@@ -1361,7 +1362,11 @@ namespace SourceGit.ViewModels
                     .Append(Preferences.Instance.MaxHistoryCommits)
                     .Append(' ');
 
-                if (_uiStates.FocusOnCurrentBranch)
+                if (useMainlineView)
+                {
+                    builder.Append("--first-parent --topo-order HEAD");
+                }
+                else if (_uiStates.FocusOnCurrentBranch)
                 {
                     var upstream = await new Commands.QueryUpstreamOfCurrentBranch(FullPath)
                         .GetResultAsync()

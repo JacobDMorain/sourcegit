@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Avalonia.Collections;
@@ -52,7 +53,22 @@ namespace SourceGit.ViewModels
 
         public bool CanToggleReflog
         {
-            get => !_repo.UIStates.FocusOnCurrentBranch;
+            get => !UseMainlineView && !_repo.UIStates.FocusOnCurrentBranch;
+        }
+
+        public bool UseMainlineView
+        {
+            get => _repo.UIStates.UseMainlineView;
+            set
+            {
+                if (_repo.UIStates.UseMainlineView != value)
+                {
+                    _repo.UIStates.UseMainlineView = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(CanToggleReflog));
+                    _repo.RefreshCommits();
+                }
+            }
         }
 
         public bool IsAuthorColumnVisible
@@ -112,10 +128,78 @@ namespace SourceGit.ViewModels
             get => _commits;
             set
             {
-                GenerateGraph(value);
-                if (SetProperty(ref _commits, value))
-                    PostCommitsChanged();
+                var previousGroups = _mergeGroups;
+                _mainlineCommits = UseMainlineView ? value : [];
+                var groups = new Dictionary<string, Models.CommitMergeGroup>();
+                foreach (var commit in _mainlineCommits)
+                {
+                    commit.IsMerged = true;
+                    if (commit.Parents.Count < 2)
+                        continue;
+
+                    if (!previousGroups.TryGetValue(commit.SHA, out var group))
+                        group = new Models.CommitMergeGroup();
+                    commit.MergeGroup = group;
+                    groups.Add(commit.SHA, group);
+                }
+
+                _mergeGroups = groups;
+                SetCommits(UseMainlineView ? BuildMainlineCommits() : value);
             }
+        }
+
+        public async Task CountMergeCommitsAsync(Models.Commit merge)
+        {
+            var group = merge.MergeGroup;
+            if (!IsCurrentMergeGroup(merge, group) || group.Count.HasValue || group.IsCounting)
+                return;
+
+            group.IsCounting = true;
+            await _mergeCountSlots.WaitAsync();
+            try
+            {
+                if (IsCurrentMergeGroup(merge, group))
+                    group.Count = await new Commands.QueryMergeCommitCount(_repo.FullPath, merge).GetResultAsync();
+            }
+            finally
+            {
+                group.IsCounting = false;
+                _mergeCountSlots.Release();
+            }
+        }
+
+        public async Task ToggleMergeAsync(Models.Commit merge)
+        {
+            var group = merge.MergeGroup;
+            if (!IsCurrentMergeGroup(merge, group) || !group.CanToggle)
+                return;
+
+            if (group.IsExpanded)
+            {
+                var selectedChild = _selectedCommits.Exists(c => group.Commits.Contains(c));
+                group.IsExpanded = false;
+                SetCommits(BuildMainlineCommits());
+                if (selectedChild)
+                    SelectedCommits = [_mainlineCommits.Find(c => c.SHA == merge.SHA) ?? merge];
+            }
+            else if (group.HasLoaded || await LoadMergeCommitsAsync(merge, group))
+            {
+                if (!IsCurrentMergeGroup(merge, group))
+                    return;
+
+                group.IsExpanded = true;
+                SetCommits(BuildMainlineCommits());
+            }
+        }
+
+        public async Task LoadMoreMergeCommitsAsync(Models.Commit merge)
+        {
+            var group = merge.MergeGroup;
+            if (!IsCurrentMergeGroup(merge, group) || !group.CanLoadMore)
+                return;
+
+            if (await LoadMergeCommitsAsync(merge, group) && IsCurrentMergeGroup(merge, group))
+                SetCommits(BuildMainlineCommits());
         }
 
         public Models.CommitGraph Graph
@@ -579,7 +663,81 @@ namespace SourceGit.ViewModels
                     extraHeads.Add(c.SHA);
             }
 
-            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads);
+            Graph = Models.CommitGraph.Generate(
+                commits,
+                !UseMainlineView && firstParentOnly,
+                highlighting,
+                extraHeads,
+                UseMainlineView);
+        }
+
+        private bool IsCurrentMergeGroup(Models.Commit merge, Models.CommitMergeGroup group)
+        {
+            return UseMainlineView && group != null &&
+                _mergeGroups.TryGetValue(merge.SHA, out var current) && current == group;
+        }
+
+        private async Task<bool> LoadMergeCommitsAsync(Models.Commit merge, Models.CommitMergeGroup group)
+        {
+            group.IsLoading = true;
+            try
+            {
+                var limit = Math.Max(1, Preferences.Instance.MaxHistoryCommits);
+                var range = Commands.QueryMergeCommitCount.GetRange(merge);
+                var query = new Commands.QueryCommits(_repo.FullPath,
+                    $"--topo-order --skip={group.Commits.Count} --max-count={limit + 1} {range}", false);
+                var commits = await query.GetResultAsync();
+                if (!query.IsSuccess)
+                {
+                    _repo.SendNotification(App.Text("Histories.Mainline.LoadFailed"), true);
+                    return false;
+                }
+
+                group.HasMore = commits.Count > limit;
+                if (group.HasMore)
+                    commits.RemoveAt(commits.Count - 1);
+
+                foreach (var commit in commits)
+                    commit.IsMerged = true;
+                group.Commits.AddRange(commits);
+                group.HasLoaded = true;
+                if (!group.HasMore)
+                    group.Count = group.Commits.Count;
+                return true;
+            }
+            finally
+            {
+                group.IsLoading = false;
+            }
+        }
+
+        private List<Models.Commit> BuildMainlineCommits()
+        {
+            var commits = new List<Models.Commit>();
+            var visible = new HashSet<string>();
+            foreach (var commit in _mainlineCommits)
+            {
+                if (visible.Add(commit.SHA))
+                    commits.Add(commit);
+
+                if (commit.MergeGroup is { IsExpanded: true } group)
+                {
+                    foreach (var child in group.Commits)
+                    {
+                        if (visible.Add(child.SHA))
+                            commits.Add(child);
+                    }
+                }
+            }
+
+            return commits;
+        }
+
+        private void SetCommits(List<Models.Commit> commits)
+        {
+            GenerateGraph(commits);
+            if (SetProperty(ref _commits, commits, nameof(Commits)))
+                PostCommitsChanged();
         }
 
         private Repository _repo = null;
@@ -588,6 +746,9 @@ namespace SourceGit.ViewModels
         private CommitDetailSharedData _commitDetailSharedData = null;
         private bool _isLoading = true;
         private List<Models.Commit> _commits = [];
+        private List<Models.Commit> _mainlineCommits = [];
+        private Dictionary<string, Models.CommitMergeGroup> _mergeGroups = [];
+        private readonly SemaphoreSlim _mergeCountSlots = new(2);
         private Models.CommitGraph _graph = null;
         private List<Models.Commit> _selectedCommits = [];
         private Models.Bisect _bisect = null;

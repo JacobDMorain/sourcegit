@@ -8,6 +8,8 @@ namespace SourceGit.Commands
 {
     public class QueryCommits : Command
     {
+        public bool IsSuccess { get; private set; }
+
         public QueryCommits(string repo, string limits, bool markMerged = true)
         {
             WorkingDirectory = repo;
@@ -58,6 +60,7 @@ namespace SourceGit.Commands
                 using var proc = new Process();
                 proc.StartInfo = CreateGitStartInfo(true);
                 proc.Start();
+                var stderr = proc.StandardError.ReadToEndAsync();
 
                 var findHead = false;
                 while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { } line)
@@ -81,6 +84,8 @@ namespace SourceGit.Commands
                 }
 
                 await proc.WaitForExitAsync().ConfigureAwait(false);
+                await stderr.ConfigureAwait(false);
+                IsSuccess = proc.ExitCode == 0;
 
                 if (_markMerged && !findHead && commits.Count > 0)
                 {
