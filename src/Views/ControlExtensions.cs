@@ -57,6 +57,52 @@ namespace SourceGit.Views
             return null;
         }
 
+        public static MenuItem CreateCopyRemoteURLItem(this Control control, Models.Remote remote)
+        {
+            var copy = new MenuItem();
+            copy.Header = App.Text("RemoteCM.CopyURL");
+            copy.Icon = control.CreateMenuIcon("Icons.Copy");
+            copy.Click += async (_, e) =>
+            {
+                await control.CopyTextAsync(remote.URL);
+                e.Handled = true;
+            };
+            return copy;
+        }
+
+        public static void AddBranchRemoteActions(this Control control, ItemsControl menu, ViewModels.Repository repo, Models.Branch branch)
+        {
+            if (branch.IsLocal)
+            {
+                var upstream = branch.Upstream;
+                if (string.IsNullOrEmpty(upstream))
+                    return;
+
+                branch = repo.Branches.Find(x => !x.IsLocal && x.FullName == upstream);
+                if (branch == null)
+                    return;
+            }
+
+            var remote = repo.Remotes.Find(x => x.Name == branch.Remote);
+            if (string.IsNullOrEmpty(remote?.URL))
+                return;
+
+            menu.Items.Add(control.CreateCopyRemoteURLItem(remote));
+            if (remote.TryGetBranchURL(out var url, branch.Name))
+            {
+                var visit = new MenuItem();
+                visit.Header = App.Text("BranchCM.OpenInBrowser");
+                visit.Icon = control.CreateMenuIcon("Icons.OpenWith");
+                ToolTip.SetTip(visit, url);
+                visit.Click += (_, e) =>
+                {
+                    Native.OS.OpenBrowser(url);
+                    e.Handled = true;
+                };
+                menu.Items.Add(visit);
+            }
+        }
+
         public static void ShowWindow(this Control control, object data)
         {
             if (data == null)

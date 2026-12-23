@@ -19,7 +19,7 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^ssh://([\w\-]+@)?[\w\.\-]+(\:[0-9]+)?/([a-zA-z0-9~%][\w\-\./~%]*)?[a-zA-Z0-9](\.git)?$")]
         private static partial Regex REG_SSH2();
 
-        [GeneratedRegex(@"^git@([\w\.\-]+):([\w\.\-/~%]+/[\w\-\.%]+)\.git$")]
+        [GeneratedRegex(@"^(?:git@(?<host>[\w.-]+):|ssh://(?:git@)?(?<host>[\w.-]+)(?::\d+)?/)(?<path>[\w./~%-]+/[\w.%-]+)/?$")]
         private static partial Regex REG_TO_VISIT_URL_CAPTURE();
 
         private static readonly Regex[] URL_FORMATS = [
@@ -63,37 +63,65 @@ namespace SourceGit.Models
                 Directory.Exists(url);
         }
 
-        public bool TryGetVisitURL(out string url)
+        public bool TryGetVisitURL(out string url, bool preferHTTPSForSSH = false)
         {
             url = null;
 
-            if (URL.StartsWith("http://", StringComparison.Ordinal) || URL.StartsWith("https://", StringComparison.Ordinal))
+            if (string.IsNullOrWhiteSpace(URL))
+                return false;
+
+            if (URL.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || URL.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                var trimmed = URL.EndsWith(".git", StringComparison.Ordinal) ? URL.Substring(0, URL.Length - 4) : URL;
-                var uri = new Uri(trimmed);
-                if (uri.Port != 80 && uri.Port != 443)
-                    url = $"{uri.Scheme}://{uri.Host}:{uri.Port}{uri.AbsolutePath}";
-                else
-                    url = $"{uri.Scheme}://{uri.Host}{uri.AbsolutePath}";
-                return true;
+                if (!Uri.TryCreate(URL, UriKind.Absolute, out var uri))
+                    return false;
+
+                url = $"{uri.Scheme}://{uri.Authority}{uri.AbsolutePath.TrimEnd('/')}";
+            }
+            else
+            {
+                var match = REG_TO_VISIT_URL_CAPTURE().Match(URL);
+                if (!match.Success)
+                    return false;
+
+                var host = match.Groups["host"].Value;
+
+                // The alternate SSH endpoints do not serve the web UI.
+                if (host is "ssh.bitbucket.org" or "ssh.github.com")
+                    host = host[4..];
+
+                var scheme = preferHTTPSForSSH || HTTPSValidator.IsSupported(host) ? "https" : "http";
+                url = $"{scheme}://{host}/{match.Groups["path"].Value}";
             }
 
-            var match = REG_TO_VISIT_URL_CAPTURE().Match(URL);
-            if (match.Success)
-            {
-                var host = match.Groups[1].Value;
+            if (url.EndsWith(".git", StringComparison.Ordinal))
+                url = url[..^4];
+            return true;
+        }
 
-                // Bitbucket Cloud serves SSH from `ssh.bitbucket.org`, but its web pages live on `bitbucket.org`.
-                if (host.Equals("ssh.bitbucket.org", StringComparison.Ordinal))
-                    host = "bitbucket.org";
+        public bool TryGetBranchURL(out string url, string branch)
+        {
+            url = null;
+            if (string.IsNullOrEmpty(branch) || !TryGetVisitURL(out var baseURL, preferHTTPSForSSH: true) ||
+                !Uri.TryCreate(baseURL, UriKind.Absolute, out var uri))
+                return false;
 
-                var supportHTTPS = HTTPSValidator.IsSupported(host);
-                var scheme = supportHTTPS ? "https" : "http";
-                url = $"{scheme}://{host}/{match.Groups[2].Value}";
-                return true;
-            }
+            var host = uri.Host;
+            var encoded = Uri.EscapeDataString(branch);
+            // Preserve separators in tree paths, but encode the entire ref in a single segment or query parameter.
+            var path = encoded.Replace("%2F", "/", StringComparison.Ordinal);
 
-            return false;
+            if (host is "gitee.com" or "gitcode.com" || host.StartsWith("github.", StringComparison.Ordinal))
+                url = $"{baseURL}/tree/{path}";
+            else if (host.Contains("gitlab", StringComparison.Ordinal))
+                url = $"{baseURL}/-/tree/{path}";
+            else if (host == "codeberg.org" || host.Contains("gitea", StringComparison.Ordinal) || host.Contains("forgejo", StringComparison.Ordinal))
+                url = $"{baseURL}/src/branch/{path}";
+            else if (host == "bitbucket.org")
+                url = $"{baseURL}/branch/{encoded}";
+            else if (host == "dev.azure.com" || host.EndsWith(".visualstudio.com", StringComparison.Ordinal))
+                url = $"{baseURL}?version=GB{encoded}";
+
+            return url != null;
         }
 
         public bool TryGetCreatePullRequestURL(out string url, string mergeBranch)

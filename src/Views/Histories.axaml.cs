@@ -1700,6 +1700,7 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
             submenu.Items.Add(copy);
+            this.AddBranchRemoteActions(submenu, repo, current);
 
             menu.Items.Add(submenu);
         }
@@ -1869,6 +1870,7 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
             submenu.Items.Add(copy);
+            this.AddBranchRemoteActions(submenu, repo, branch);
 
             menu.Items.Add(submenu);
         }
@@ -1957,6 +1959,7 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
             submenu.Items.Add(copy);
+            this.AddBranchRemoteActions(submenu, repo, branch);
 
             menu.Items.Add(submenu);
         }

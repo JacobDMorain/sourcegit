@@ -1125,6 +1125,7 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
             menu.Items.Add(copy);
+            this.AddBranchRemoteActions(menu, repo, branch);
 
             return menu;
         }
@@ -1229,21 +1230,12 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
 
-            var copy = new MenuItem();
-            copy.Header = App.Text("RemoteCM.CopyURL");
-            copy.Icon = this.CreateMenuIcon("Icons.Copy");
-            copy.Click += async (_, e) =>
-            {
-                await this.CopyTextAsync(remote.URL);
-                e.Handled = true;
-            };
-
             menu.Items.Add(edit);
             menu.Items.Add(setPushURL);
             menu.Items.Add(delete);
             menu.Items.Add(new MenuItem() { Header = "-" });
             TryToAddCustomActionsToRemoteContextMenu(repo, menu, remote);
-            menu.Items.Add(copy);
+            menu.Items.Add(this.CreateCopyRemoteURLItem(remote));
             return menu;
         }
 
@@ -1437,6 +1429,7 @@ namespace SourceGit.Views
             menu.Items.Add(new MenuItem() { Header = "-" });
             TryToAddCustomActionsToBranchContextMenu(repo, menu, branch);
             menu.Items.Add(copy);
+            this.AddBranchRemoteActions(menu, repo, branch);
             return menu;
         }
 
