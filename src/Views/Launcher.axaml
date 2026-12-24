@@ -26,9 +26,9 @@
     </Grid.RowDefinitions>
 
     <!-- Custom TitleBar -->
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,32,32,*,Auto,Auto">
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,32,32,32,*,Auto,Auto">
       <!-- Bottom border -->
-      <Border Grid.Column="0" Grid.ColumnSpan="6"
+      <Border Grid.Column="0" Grid.ColumnSpan="7"
               BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
               Background="{DynamicResource Brush.TitleBar}"
               DoubleTapped="MaximizeOrRestoreWindow"
@@ -128,11 +128,30 @@
         <Path Width="13" Height="13" Margin="0,2,0,0" Data="{StaticResource Icons.Tabs}"/>
       </Button>
 
+      <!-- Project Sidebar Toggle Button -->
+      <Button Grid.Column="3"
+              Classes="icon_button"
+              VerticalAlignment="Bottom"
+              Margin="0,0,0,1"
+              Click="OnToggleProjectSidebar"
+              ToolTip.Tip="{DynamicResource Text.Launcher.ProjectSidebar.Toggle}">
+        <Panel>
+          <Path Width="14"
+                Height="14"
+                Data="{StaticResource Icons.Sidebar.Collapsed}"
+                IsVisible="{Binding IsProjectSidebarCollapsed}"/>
+          <Path Width="14"
+                Height="14"
+                Data="{StaticResource Icons.Sidebar.Expanded}"
+                IsVisible="{Binding !IsProjectSidebarCollapsed}"/>
+        </Panel>
+      </Button>
+
       <!-- Pages Tabs -->
-      <v:LauncherTabBar Grid.Column="3" Height="30" Margin="0,0,16,0" VerticalAlignment="Bottom"/>
+      <v:LauncherTabBar Grid.Column="4" Height="30" Margin="0,0,16,0" VerticalAlignment="Bottom"/>
 
       <!-- Update Available Button -->
-      <Button Grid.Column="4"
+      <Button Grid.Column="5"
               Classes="icon_button"
               Height="30"
               Margin="0,0,4,0"
@@ -144,19 +163,25 @@
       </Button>
 
       <!-- Caption Buttons (Windows/Linux) -->
-      <Border Grid.Column="5" IsVisible="{Binding #ThisControl.HasRightCaptionButton}">
+      <Border Grid.Column="6" IsVisible="{Binding #ThisControl.HasRightCaptionButton}">
         <v:CaptionButtons Height="30" VerticalAlignment="Top"/>
       </Border>
     </Grid>
 
     <!-- Page -->
-    <ContentControl Grid.Row="1" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
-      <ContentControl.DataTemplates>
-        <DataTemplate DataType="vm:LauncherPage">
-          <v:LauncherPage/>
-        </DataTemplate>
-      </ContentControl.DataTemplates>
-    </ContentControl>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+      <v:ProjectSidebar Grid.Column="0"
+                        IsVisible="{Binding !IsProjectSidebarCollapsed}"
+                        Width="{Binding ProjectSidebarWidth}"/>
+
+      <ContentControl Grid.Column="1" Content="{Binding ActivePage}" Background="{DynamicResource Brush.Window}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="vm:LauncherPage">
+            <v:LauncherPage/>
+          </DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Grid>
 
     <!-- Command Palette -->
     <Border Grid.Row="0" Grid.RowSpan="2"

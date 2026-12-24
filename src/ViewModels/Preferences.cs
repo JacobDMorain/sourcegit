@@ -21,6 +21,7 @@ namespace SourceGit.ViewModels
 
                 _instance = Load();
                 _instance._isLoading = false;
+                _instance.SortNodes(_instance.RepositoryNodes);
 
                 _instance.PrepareGit();
                 _instance.PrepareShellOrTerminal();
@@ -557,11 +558,25 @@ namespace SourceGit.ViewModels
         {
             collection?.Sort((l, r) =>
             {
+                var bookmark = l.Bookmark.CompareTo(r.Bookmark);
+                if (bookmark != 0)
+                    return bookmark;
+
+                var name = Models.NumericSort.Compare(l.Name, r.Name);
+                if (name != 0)
+                    return name;
+
                 if (l.IsRepository != r.IsRepository)
                     return l.IsRepository ? 1 : -1;
 
-                return Models.NumericSort.Compare(l.Name, r.Name);
+                return 0;
             });
+
+            if (collection == null)
+                return;
+
+            foreach (var node in collection)
+                SortNodes(node.SubNodes);
         }
 
         public RepositoryNode FindNode(string id)

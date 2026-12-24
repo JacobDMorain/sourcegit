@@ -649,6 +649,8 @@
   <x:String x:Key="Text.Launcher.NewVersion" xml:space="preserve">有新版本可用</x:String>
   <x:String x:Key="Text.Launcher.OpenRepository" xml:space="preserve">開啟存放庫</x:String>
   <x:String x:Key="Text.Launcher.Pages" xml:space="preserve">頁面列表</x:String>
+  <x:String x:Key="Text.Launcher.ProjectSidebar" xml:space="preserve">專案</x:String>
+  <x:String x:Key="Text.Launcher.ProjectSidebar.Toggle" xml:space="preserve">展開或摺疊專案側欄</x:String>
   <x:String x:Key="Text.Launcher.Workspaces" xml:space="preserve">工作區列表</x:String>
   <x:String x:Key="Text.Merge" xml:space="preserve">合併分支</x:String>
   <x:String x:Key="Text.Merge.Edit" xml:space="preserve">編輯合併訊息</x:String>

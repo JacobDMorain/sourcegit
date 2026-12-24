@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 using Avalonia.Collections;
+using Avalonia.Controls;
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,6 +31,52 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _activePage, value))
                     PostActivePageChanged();
+            }
+        }
+
+        public RepositoryNode ActiveProjectNode
+        {
+            get => _activeProjectNode;
+            private set => SetProperty(ref _activeProjectNode, value);
+        }
+
+        public bool IsProjectSidebarCollapsed
+        {
+            get => Preferences.Instance.Layout.IsProjectSidebarCollapsed;
+            set
+            {
+                if (Preferences.Instance.Layout.IsProjectSidebarCollapsed == value)
+                    return;
+
+                Preferences.Instance.Layout.IsProjectSidebarCollapsed = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ProjectSidebarWidth));
+                Preferences.Instance.Save();
+            }
+        }
+
+        public GridLength ProjectSidebarWidth
+        {
+            get => new(IsProjectSidebarCollapsed ? 0 : 280, GridUnitType.Pixel);
+        }
+
+        public void ToggleProjectSidebar()
+        {
+            IsProjectSidebarCollapsed = !IsProjectSidebarCollapsed;
+        }
+
+        public void CloseRepositoryProject(RepositoryNode node)
+        {
+            if (node == null)
+                return;
+
+            foreach (var page in Pages)
+            {
+                if (page.Node.Id.Equals(node.Id, StringComparison.Ordinal))
+                {
+                    CloseTab(page);
+                    return;
+                }
             }
         }
 
@@ -511,6 +559,7 @@ namespace SourceGit.ViewModels
             page.Popup?.Cleanup();
             page.Popup = null;
             page.Data = null;
+            RefreshProjectSidebarStates();
         }
 
         private void PostActivePageChanged()
@@ -521,11 +570,35 @@ namespace SourceGit.ViewModels
             if (_activePage is { Data: Repository repo })
                 _activeWorkspace.ActiveIdx = _activeWorkspace.Repositories.IndexOf(repo.FullPath);
 
+            ActiveProjectNode = _activePage?.Node;
+            RefreshProjectSidebarStates();
             CommandPalette = null;
+        }
+
+        private void RefreshProjectSidebarStates()
+        {
+            var opened = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var page in Pages)
+            {
+                if (page.Data is Repository repo)
+                    opened.Add(repo.FullPath);
+            }
+
+            RefreshProjectSidebarStates(Preferences.Instance.RepositoryNodes, opened);
+        }
+
+        private static void RefreshProjectSidebarStates(List<RepositoryNode> nodes, HashSet<string> opened)
+        {
+            foreach (var node in nodes)
+            {
+                node.IsOpened = node.IsRepository && opened.Contains(node.Id);
+                RefreshProjectSidebarStates(node.SubNodes, opened);
+            }
         }
 
         private Workspace _activeWorkspace;
         private LauncherPage _activePage;
+        private RepositoryNode _activeProjectNode;
         private bool _ignoreIndexChange;
         private ICommandPalette _commandPalette;
         private Models.Version _newVersion = null;

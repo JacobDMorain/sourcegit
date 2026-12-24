@@ -40,7 +40,7 @@ namespace SourceGit.ViewModels
 
         public override Task<bool> Sure()
         {
-            bool needSort = _node.Name != _name;
+            bool needSort = _node.Name != _name || _node.Bookmark != _bookmark;
             _node.Name = _name;
             _node.Bookmark = _bookmark;
 

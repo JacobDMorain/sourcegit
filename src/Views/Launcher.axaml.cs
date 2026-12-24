@@ -459,6 +459,14 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private void OnToggleProjectSidebar(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Launcher launcher)
+                launcher.ToggleProjectSidebar();
+
+            e.Handled = true;
+        }
+
         private void OnCloseCommandPalette(object sender, PointerPressedEventArgs e)
         {
             if (e.Source == sender && DataContext is ViewModels.Launcher vm)

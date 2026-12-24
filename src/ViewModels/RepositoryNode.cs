@@ -72,6 +72,13 @@ namespace SourceGit.ViewModels
         } = false;
 
         [JsonIgnore]
+        public bool IsOpened
+        {
+            get => _isOpened;
+            set => SetProperty(ref _isOpened, value);
+        }
+
+        [JsonIgnore]
         public int Depth
         {
             get;
@@ -230,6 +237,7 @@ namespace SourceGit.ViewModels
         private int _bookmark = 0;
         private bool _isExpanded = false;
         private bool _isVisible = true;
+        private bool _isOpened = false;
         private Models.RepositoryStatus _status = null;
         private DateTime _lastUpdateStatus = DateTime.UnixEpoch.ToLocalTime();
     }
